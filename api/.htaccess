@@ -1,0 +1,9 @@
+# Send every /api/... request to index.php (Apache / XAMPP / Hostinger)
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.php [QSA,L]
+# stop direct access to source files
+<FilesMatch "^(config\.php|\.env.*|schema\.sql)$">
+  Require all denied
+</FilesMatch>

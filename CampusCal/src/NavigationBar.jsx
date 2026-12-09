@@ -1,36 +1,62 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import "./NavigationBar.css";
+import site from "./site.json"
 
-function Navigation() {
+function MenuToggle({ isOpen, onToggle }) {
+    return (
+        <button
+            className="navbar-toggle"
+            onClick={onToggle}
+            aria-expanded={isOpen}
+            aria-label="Toggle navigation menu"
+        >
+            <span className="bar"></span>
+            <span className="bar"></span>
+            <span className="bar"></span>
+        </button>
+    );
+}
+
+function NavLinks({ pages, current, onNavigate, lastLink, isOpen }) {
+    return (
+        <ul className={`navbar-links ${isOpen ? "active" : ""}`}>
+            {pages.map((page) => (
+                <li key={page.id}>
+                    <button
+                            className={current == page.id ? "nav-link current" : "nav-link"}
+                            onClick={() => onNavigate(page.id)}>
+                                {page.label}
+                    </button>
+                </li>
+            ))}
+            <li>
+                <button className="nav-link" onClick={lastLink.onClick}>
+                    {lastLink.label}
+                </button>
+            </li>
+        </ul>
+    );
+}
+
+function Navigation({ user, current, onNavigate, onLogout }) {
     const [isOpen, setIsOpen] = useState(false);
-
-    const toggleMenu = () => {
-        setIsOpen(!isOpen);
+    const pages = user ? site[user.role] : [{ id: "Welcome", label: "Home"}];
+    const go = (id) => {
+        setIsOpen(false);
+        onNavigate(id);
     };
+
+    const lastLink = user ? { label: "Log out", onClick: onLogout } : { label: "Log in", onClick: () => go("login") };
 
     return (
         <nav className="navbar" role="navigation" aria-label="Main Navigation">
             <div className="navbar-brand">
-                <a href="/">BrandLogo</a>
+                <a href="./">JeffQuant</a>
             </div>
 
-            <button
-                className="navbar-toggle"
-                onClick={toggleMenu}
-                aria-expanded={isOpen}
-                aria-label="Toggle navigation menu"
-            >
-                <span className="bar"></span>
-                <span className="bar"></span>
-                <span className="bar"></span>
-            </button>
-
-            <ul className={`navbar-links ${isOpen ? 'active' : ''}`}>
-                <li><a href="/" onClick={() => setIsOpen(false)}>Home</a></li>
-                <li><a href="/about" onClick={() => setIsOpen(false)}>About</a></li>
-                <li><a href="/services" onClick={() => setIsOpen(false)}>Services</a></li>
-                <li><a href="/contact" onClick={() => setIsOpen(false)}>Contact</a></li>
-            </ul>
+            <MenuToggle isOpen={isOpen} onToggle={() => setIsOpen(!isOpen)} />
+                <NavLinks pages={pages} current={current} onNavigate={go} isOpen={isOpen} lastLink={lastLink}/>
+                {user && <span className="navbar-user">{user.name}</span>}
         </nav>
     );
 }

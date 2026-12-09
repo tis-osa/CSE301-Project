@@ -1,6 +1,6 @@
 # CSE301-Project
 
-`PROJECT TITLE: CampusCal`
+`PROJECT TITLE: JeffQuant`
 
 - Alan Salahaddin Yasin
 - Ahmed Nawzad Fatel

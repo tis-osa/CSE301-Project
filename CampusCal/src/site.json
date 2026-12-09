@@ -1,4 +1,5 @@
 {
-    "currentsite": "home",
-    "sites": ["home", "login"]
+    "student": [{ "id":"home", "label":"My start page" }],
+    "organizer": [{ "id":"home", "label":"My start page" }],
+    "admin": [{ "id":"home", "label":"My start page" }]
 }
