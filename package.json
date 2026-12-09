@@ -1,0 +1,13 @@
+{
+    "name": "cse301-project-tooling",
+    "private": true,
+    "description": "Formatter for the whole repo (JavaScript, JSX, PHP, CSS, JSON). The app lives in CampusCal/ and api/.",
+    "scripts": {
+        "format": "prettier --write .",
+        "format:check": "prettier --check ."
+    },
+    "devDependencies": {
+        "@prettier/plugin-php": "^0.24.0",
+        "prettier": "^3.6.0"
+    }
+}

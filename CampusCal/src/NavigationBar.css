@@ -63,4 +63,27 @@
       display: flex;
     }
   }
-  
+
+  .navbar-links .nav-link {
+    background: transparent;
+    border: none;
+    color: #fff;
+    font: inherit;
+    cursor: pointer;
+    padding: 4px 0;
+    border-bottom: 2px solid transparent;
+  }
+
+  navbar-links .nav-link.current {
+    border-bottom-color: #fff;
+  }
+
+  .navbar {
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .navbar-user {
+    font-size: 0.9 rem;
+    opacity: 0.85;
+  }

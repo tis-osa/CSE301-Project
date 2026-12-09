@@ -1,0 +1,10 @@
+node_modules
+dist
+deploy
+package-lock.json
+*.docx
+*.md
+# files written by npm or the Vite template: leave them as the tools write them
+package.json
+CampusCal/index.html
+CampusCal/.oxlintrc.json

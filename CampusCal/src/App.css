@@ -1,3 +1,110 @@
+:root {
+    --on-accent: #fff;
+    --bad: #f76161;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --on-accent: #16171d;
+        --bad: #f87171;
+    }
+}
+
 .App {
-    font-family: 'Courier New', Courier, monospace;
+    flex: 1;
+    text-align: left;
+    padding: 20px 20px 48px;
+    font-size: 16px;
+}
+
+.page.narrow {
+    max-width: 440px;
+    margin: 24px auto;
+    text-align: center;
+}
+
+.page.narrow .form {
+    text-align: left;
+}
+
+.space {
+    margin-top: 20px;
+}
+
+.card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+}
+
+.btn {
+    font: inherit;
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-h);
+    cursor: pointer;
+}
+
+.btn:disabled {
+    opacity: 0.55;
+    cursor: default;
+}
+
+.btn.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+}
+
+.btn:focus-visible,
+input:focus-visible {
+    outline: 3px solid var(--accent-border);
+    outline-offset: 1px;
+}
+
+label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 14px;
+    margin-bottom: 10px;
+}
+
+input {
+    font: inherit;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text-h);
+    background: var(--bg);
+}
+
+.error {
+    color: var(--bad);
+}
+
+.demo {
+    margin-top: 14px;
+    font-size: 14px;
+}
+
+.role-badge {
+    display: inline-block;
+    border: 1px solid var(--accent-border);
+    background: var(--accent-bg);
+    color: var(--text-h);
+    border-radius: 999px;
+    padding: 2px 12px;
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+.footer {
+    padding: 16px;
+    font-size: 14px;
+    border-top: 1px solid var(--border);
 }
