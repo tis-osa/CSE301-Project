@@ -1,5 +1,8 @@
 <?php
-$base = rtrim($argv[1] ?? 'http://172.0.0.1:8099', '/');
+/**
+ * T1 Acceptance tests: US-01 login and role-based access
+*/
+$base = rtrim($argv[1] ?? 'http://127.0.0.1:8099', '/');
 $pass = 0;
 $fail = 0;
 $jars = [];
@@ -10,7 +13,7 @@ function call(
     string $path,
     ?array $body = null,
     array $headers = [],
-): array (
+): array {
     global $base, $jars;
     $jar = $jars[$who] ??= tempnam(sys_get_temp_dir(), 'cc');
     $ch = curl_init("$base/api$path");
@@ -29,7 +32,7 @@ function call(
     $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
     curl_close($ch);
     return [$code, json_decode((string) $response, true)];
-)
+}
 
 function check(string $name, bool $condition): void {
     global $pass, $fail;
