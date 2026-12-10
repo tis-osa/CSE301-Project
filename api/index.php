@@ -22,6 +22,7 @@ try {
     $router = new Router($auth, $user);
     (new AuthController($auth, $user))->register($router);
     (new HomeController())->register($router);
+    (new EventController(new EventService()))->register($router);
     respond($router->dispatch($_SERVER['REQUEST_METHOD'], Request::path()));
 } catch (HttpException $e) {
     respond(['error' => $e->getMessage()] + $e->extra, $e->status);
