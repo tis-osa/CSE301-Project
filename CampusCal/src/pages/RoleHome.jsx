@@ -25,7 +25,7 @@ function RoleHome({ user }) {
             <h2>{page ? page.welcome : "Loading..."}</h2>
             {page && <p>{page.next}</p>}
         </section>
-    )
+    );
 }
 
 export default RoleHome;

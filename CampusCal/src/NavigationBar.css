@@ -5,66 +5,66 @@
     background-color: #333;
     color: #fff;
     padding: 1rem 2rem;
-  }
-  
-  .navbar-brand a {
+}
+
+.navbar-brand a {
     color: #fff;
     font-size: 1.5rem;
     font-weight: bold;
     text-decoration: none;
-  }
-  
-  .navbar-links {
+}
+
+.navbar-links {
     display: flex;
     list-style: none;
     gap: 1.5rem;
     margin: 0;
     padding: 0;
-  }
-  
-  .navbar-links a {
+}
+
+.navbar-links a {
     color: #fff;
     text-decoration: none;
-  }
-  
-  .navbar-toggle {
+}
+
+.navbar-toggle {
     display: none;
     flex-direction: column;
     background: transparent;
     border: none;
     cursor: pointer;
     gap: 0.3rem;
-  }
-  
-  .navbar-toggle .bar {
+}
+
+.navbar-toggle .bar {
     width: 25px;
     height: 3px;
     background-color: #fff;
-  }
-  
-  @media (max-width: 768px) {
-    .navbar-toggle {
-      display: flex;
-    }
-  
-    .navbar-links {
-      display: none;
-      flex-direction: column;
-      position: absolute;
-      top: 60px;
-      left: 0;
-      width: 100%;
-      background-color: #333;
-      text-align: center;
-      padding: 1rem 0;
-    }
-  
-    .navbar-links.active {
-      display: flex;
-    }
-  }
+}
 
-  .navbar-links .nav-link {
+@media (max-width: 768px) {
+    .navbar-toggle {
+        display: flex;
+    }
+
+    .navbar-links {
+        display: none;
+        flex-direction: column;
+        position: absolute;
+        top: 60px;
+        left: 0;
+        width: 100%;
+        background-color: #333;
+        text-align: center;
+        padding: 1rem 0;
+    }
+
+    .navbar-links.active {
+        display: flex;
+    }
+}
+
+.navbar-links .nav-link {
     background: transparent;
     border: none;
     color: #fff;
@@ -72,24 +72,24 @@
     cursor: pointer;
     padding: 4px 0;
     border-bottom: 2px solid transparent;
-  }
+}
 
-  navbar-links .nav-link.current {
+.navbar-links .nav-link.current {
     border-bottom-color: #fff;
-  }
+}
 
-  .navbar {
+.navbar {
     gap: 1rem;
     flex-wrap: wrap;
-  }
+}
 
-  .navbar-user {
-    font-size: 0.9 rem;
+.navbar-user {
+    font-size: 0.9rem;
     opacity: 0.85;
-  }
+}
 
-  .navbar-logo {
+.navbar-logo {
     display: block;
     height: 36px;
     width: auto;
-  }
+}

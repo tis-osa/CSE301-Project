@@ -6,3 +6,5 @@ function Field({ label, className, children }) {
         </label>
     );
 }
+
+export default Field;

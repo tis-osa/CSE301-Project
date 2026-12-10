@@ -9,12 +9,12 @@ import RoleHome from "./pages/RoleHome.jsx";
 
 function CurrentPage({ page, user, onLogin, onNavigate }) {
     if (user) {
-        return <RoleHome user={user}/>;
+        return <RoleHome user={user} />;
     }
-    if (page == "Login") {
-        return <Login onLogin={onLogin}/>;
+    if (page == "login") {
+        return <Login onLogin={onLogin} />;
     }
-    return <Home onLoginClick={() => onNavigate("Login")}/>;
+    return <Home onLoginClick={() => onNavigate("login")} />;
 }
 
 function App() {
@@ -22,19 +22,19 @@ function App() {
     const [page, setPage] = useState("welcome");
     useEffect(() => {
         api.me()
-        .then((result) => setUser(result.user))
-        .catch(() => setUser(null));
+            .then((result) => setUser(result.user))
+            .catch(() => setUser(null));
     }, []);
     const login = (loggedIn) => {
         setUser(loggedIn);
         setPage("home");
     };
-    const logoout = async () => {
+    const logout = async () => {
         await api.logout();
         setUser(null);
         setPage("welcome");
     };
-    if (user == undefined) {
+    if (user === undefined) {
         return <p className="App">Loading...</p>;
     }
     return (
