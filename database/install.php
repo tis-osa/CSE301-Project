@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /**
  * One-time setup:  php database/install.php
- * Creates the database, the users table and one demo account per role.
+ * Creates the database and tables, one demo account per role (T1) and demo venues and events (T2)
  * Demo password for every account: Password123!  (change or delete before going public)
  */
 $cfg = require __DIR__ . '/../api/config.php';
@@ -31,6 +31,14 @@ if ((int) $pdo->query('SELECT COUNT(*) FROM users')->fetchColumn() === 0) {
     ];
     foreach ($demoUsers as [$name, $email, $role]) {
         $insert->execute([$name, $email, $hash, $role]);
+    }
+}
+if ((int) $pdo->query('SELECT COUNT(*) FROM venues')->fetchColumn() === 0) {
+    $seed = array_filter(
+        array_map('trim', explode(';', file_get_contents(__DIR__ . '/seed_events.sql'))),
+    );
+    foreach ($seed as $sql) {
+        $pdo->exec($sql);
     }
 }
 echo "JeffQuant database ready.\n";
