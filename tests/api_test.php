@@ -1,7 +1,7 @@
 <?php
 /**
  * T1 Acceptance tests: US-01 login and role-based access
-*/
+ */
 $base = rtrim($argv[1] ?? 'http://127.0.0.1:8099', '/');
 $pass = 0;
 $fail = 0;

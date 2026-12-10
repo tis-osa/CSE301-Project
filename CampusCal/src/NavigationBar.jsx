@@ -24,9 +24,10 @@ function NavLinks({ pages, current, onNavigate, lastLink, isOpen }) {
             {pages.map((page) => (
                 <li key={page.id}>
                     <button
-                            className={current == page.id ? "nav-link current" : "nav-link"}
-                            onClick={() => onNavigate(page.id)}>
-                                {page.label}
+                        className={current === page.id ? "nav-link current" : "nav-link"}
+                        onClick={() => onNavigate(page.id)}
+                    >
+                        {page.label}
                     </button>
                 </li>
             ))}
@@ -41,28 +42,35 @@ function NavLinks({ pages, current, onNavigate, lastLink, isOpen }) {
 
 function Navigation({ user, current, onNavigate, onLogout }) {
     const [isOpen, setIsOpen] = useState(false);
-    const pages = user ? site[user.role] : [{ id: "Welcome", label: "Home"}];
+    const pages = user ? site[user.role] : [{ id: "welcome", label: "Home" }];
     const go = (id) => {
         setIsOpen(false);
         onNavigate(id);
     };
 
-    const lastLink = user ? { label: "Log out", onClick: onLogout } : { label: "Log in", onClick: () => go("login") };
+    const lastLink = user
+        ? { label: "Log out", onClick: onLogout }
+        : { label: "Log in", onClick: () => go("login") };
 
     return (
         <nav className="navbar" role="navigation" aria-label="Main Navigation">
             <div className="navbar-brand">
                 <a href="./">
-                    <img src={logo} alt="JeffQuant" className="navbar-logo"/>
+                    <img src={logo} alt="JeffQuant" className="navbar-logo" />
                 </a>
             </div>
 
             <MenuToggle isOpen={isOpen} onToggle={() => setIsOpen(!isOpen)} />
-                <NavLinks pages={pages} current={current} onNavigate={go} isOpen={isOpen} lastLink={lastLink}/>
-                {user && <span className="navbar-user">{user.name}</span>}
+            <NavLinks
+                pages={pages}
+                current={current}
+                onNavigate={go}
+                isOpen={isOpen}
+                lastLink={lastLink}
+            />
+            {user && <span className="navbar-user">{user.name}</span>}
         </nav>
     );
 }
 
-
-export default Navigation
+export default Navigation;
