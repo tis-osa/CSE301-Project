@@ -20,9 +20,18 @@ async function request(method, path, body) {
     return data;
 }
 
+// Turns {from: "2026-12-01", q: ""} into "from=2026-12-01", leaving out empty filters
+function toQuery(params) {
+    const used = Object.entries(params).filter(([, value]) => value);
+    return new URLSearchParams(used).toString();
+}
+
 export const api = {
     me: () => request("GET", "/me"),
     login: (email, password) => request("POST", "/login", { email, password }),
     logout: () => request("POST", "/logout"),
     roleHome: (role) => request("GET", `/${role}/home`),
+    categories: () => request("GET", "/categories"),
+    searchEvents: (filters) => request("GET", "/events?" + toQuery(filters)),
+    getEvent: (id) => request("GET", `/events/${id}`),
 };
