@@ -1,6 +1,7 @@
 import { useState } from "react";
 import "./NavigationBar.css";
-import site from "./site.json"
+import site from "./site.json";
+import logo from "./assets/jeff.jpg";
 
 function MenuToggle({ isOpen, onToggle }) {
     return (
@@ -51,7 +52,9 @@ function Navigation({ user, current, onNavigate, onLogout }) {
     return (
         <nav className="navbar" role="navigation" aria-label="Main Navigation">
             <div className="navbar-brand">
-                <a href="./">JeffQuant</a>
+                <a href="./">
+                    <img src={logo} alt="JeffQuant" className="navbar-logo"/>
+                </a>
             </div>
 
             <MenuToggle isOpen={isOpen} onToggle={() => setIsOpen(!isOpen)} />

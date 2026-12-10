@@ -87,3 +87,9 @@
     font-size: 0.9 rem;
     opacity: 0.85;
   }
+
+  .navbar-logo {
+    display: block;
+    height: 36px;
+    width: auto;
+  }
