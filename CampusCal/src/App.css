@@ -108,3 +108,126 @@ input {
     font-size: 14px;
     border-top: 1px solid var(--border);
 }
+
+/* ---- T2: browse and event details ---- */
+:root {
+    --ok: #1b7a43;
+    --warn: #8a6100;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --ok: #4ade80;
+        --warn: #fbbf24;
+    }
+}
+
+.page h2 {
+    margin-bottom: 12px;
+}
+
+.filters {
+    display: flex;
+    gap: 12px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+}
+
+.filters label {
+    margin: 0;
+}
+
+.grow {
+    flex: 1;
+    min-width: 140px;
+}
+
+select {
+    font: inherit;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text-h);
+    background: var(--bg);
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.event h3 {
+    margin: 0 0 6px;
+    color: var(--text-h);
+}
+
+.meta {
+    font-size: 14px;
+    margin: 2px 0 8px;
+}
+
+.tag,
+.pill {
+    border-radius: 999px;
+    padding: 2px 10px;
+    font-size: 13px;
+    border: 1px solid var(--border);
+}
+
+.tag {
+    background: var(--accent-bg);
+    border-color: var(--accent-border);
+    color: var(--text-h);
+}
+
+.pill.OPEN {
+    color: var(--ok);
+}
+
+.pill.PENDING_APPROVAL {
+    color: var(--warn);
+}
+
+.pill.REJECTED,
+.pill.CANCELLED {
+    color: var(--bad);
+}
+
+.btn.ghost {
+    background: transparent;
+}
+
+.notice {
+    background: var(--accent-bg);
+    border: 1px solid var(--accent-border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    color: var(--text-h);
+}
+
+.narrow-left {
+    max-width: 680px;
+}
+
+.details {
+    margin-top: 12px;
+}
+
+.details dl {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 6px 16px;
+    margin: 12px 0;
+}
+
+.details dt {
+    font-weight: 600;
+    color: var(--text-h);
+}
+
+.details dd {
+    margin: 0;
+}
