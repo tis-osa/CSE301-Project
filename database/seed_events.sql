@@ -1,4 +1,4 @@
--- T2 demo data; venues and events.
+-- T2 demo data: venues and events.
 -- Only OPEN events are shown to users. The PENDING_APPROVAL one checks that hidden events stay hidden.
 
 INSERT INTO venues (name) VALUES
