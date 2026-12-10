@@ -11,7 +11,7 @@ function CurrentPage({ page, user, onLogin, onNavigate }) {
     if (user) {
         return <RoleHome user={user} />;
     }
-    if (page == "login") {
+    if (page === "login") {
         return <Login onLogin={onLogin} />;
     }
     return <Home onLoginClick={() => onNavigate("login")} />;
