@@ -25,8 +25,8 @@ if ((int) $pdo->query('SELECT COUNT(*) FROM users')->fetchColumn() === 0) {
         'INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, ?)',
     );
     $demoUsers = [
-        ['Sara Student', 'student@jeffquant.test', 'student'],
-        ['Omar Organizer', 'organizer@jeffquant.test', 'organizer'],
+        ['Ibrahim the Student', 'student@jeffquant.test', 'student'],
+        ['Alan the Organizer', 'organizer@jeffquant.test', 'organizer'],
         ['Admin Office', 'admin@jeffquant.test', 'admin'],
     ];
     foreach ($demoUsers as [$name, $email, $role]) {
