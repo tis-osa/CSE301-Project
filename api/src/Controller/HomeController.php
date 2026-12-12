@@ -9,8 +9,9 @@ declare(strict_types=1);
 final class HomeController {
     private const PAGES = [
         'student' => 'Browse and search events is ready. Saving them comes in T6.',
-        'organizer' => 'You can browse events. Creating your own comes in T3 and T4.',
-        'admin' => 'You can browse events. Approving them comes in T5.',
+        'organizer' =>
+            'Create, edit and cancel your events under My events. Clash checks come in T4.',
+        'admin' => 'You can edit or cancel any event from its details page. Approving comes in T5.',
     ];
 
     public function register(Router $router): void {

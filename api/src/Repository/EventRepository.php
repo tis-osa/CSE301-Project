@@ -1,12 +1,13 @@
 <?php
 declare(strict_types=1);
 
-// Data access for events (T2). Only reads for now; T3 adds create, edit and cancel
+// Data access for events and venues (T2 reads, T3 creates, edits and cancels)
 final class EventRepository {
     private const SELECT = 'SELECT e.id, e.title, e.description, e.category, e.event_date AS date,
         TIME_FORMAT(e.start_time, "%H:%i") AS startTime,
         TIME_FORMAT(e.end_time, "%H:%i") AS endTime,
-        v.name AS venueName, u.name AS organizerName, e.status
+        e.venue_id AS venueId, v.name AS venueName,
+        e.organizer_id AS organizerId, u.name AS organizerName, e.status
         FROM events e JOIN venues v ON v.id = e.venue_id JOIN users u ON u.id = e.organizer_id';
 
     // Open events from $from on that match the optional filters, in date order (US-02 AC1)
@@ -48,6 +49,62 @@ final class EventRepository {
     public function findOpen(int $id): ?array {
         $rows = $this->fetchAll(self::SELECT . " WHERE e.id = ? AND e.status = 'OPEN'", [$id]);
         return $rows[0] ?? null;
+    }
+
+    // T3: one event with any status, for editing and cancelling
+    public function findById(int $id): ?array {
+        return $this->fetchAll(self::SELECT . ' WHERE e.id = ?', [$id])[0] ?? null;
+    }
+
+    // T3: every event of one organizer, any status, soonest first ("My events")
+    public function listByOrganizer(int $organizerId): array {
+        $sql = self::SELECT . ' WHERE e.organizer_id = ? ORDER BY e.event_date, e.start_time';
+        return $this->fetchAll($sql, [$organizerId]);
+    }
+
+    // T3: saves a new event and returns its id. $e comes from EventService::validate
+    public function create(array $e, int $organizerId, string $status): int {
+        $sql = 'INSERT INTO events (title, description, category, event_date, start_time,
+            end_time, venue_id, organizer_id, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)';
+        Database::pdo()
+            ->prepare($sql)
+            ->execute([...$this->values($e), $organizerId, $status]);
+        return (int) Database::pdo()->lastInsertId();
+    }
+
+    public function update(int $id, array $e): void {
+        $sql = 'UPDATE events SET title = ?, description = ?, category = ?, event_date = ?,
+            start_time = ?, end_time = ?, venue_id = ? WHERE id = ?';
+        Database::pdo()
+            ->prepare($sql)
+            ->execute([...$this->values($e), $id]);
+    }
+
+    public function setStatus(int $id, string $status): void {
+        Database::pdo()
+            ->prepare('UPDATE events SET status = ? WHERE id = ?')
+            ->execute([$status, $id]);
+    }
+
+    // T3: venues for the event form
+    public function venues(): array {
+        return $this->fetchAll('SELECT id, name FROM venues ORDER BY name', []);
+    }
+
+    public function venueExists(int $id): bool {
+        return (bool) $this->fetchAll('SELECT id FROM venues WHERE id = ?', [$id]);
+    }
+
+    private function values(array $e): array {
+        return [
+            $e['title'],
+            $e['description'],
+            $e['category'],
+            $e['date'],
+            $e['startTime'],
+            $e['endTime'],
+            $e['venueId'],
+        ];
     }
 
     private function fetchAll(string $sql, array $args): array {

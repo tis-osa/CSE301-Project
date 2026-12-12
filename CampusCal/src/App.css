@@ -231,3 +231,55 @@ select {
 .details dd {
     margin: 0;
 }
+
+/* T3: create, edit and cancel events */
+.page-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.page-head h2 {
+    margin: 0;
+}
+
+.details + .actions {
+    margin-top: 12px;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
+.btn.danger {
+    background: var(--bad);
+    border-color: var(--bad);
+    color: var(--on-accent);
+}
+
+textarea {
+    font: inherit;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text-h);
+    background: var(--bg);
+    min-height: 100px;
+}
+
+.event-form .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.event-form .row label {
+    flex: 1;
+    min-width: 140px;
+}
