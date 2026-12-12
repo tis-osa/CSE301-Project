@@ -22,3 +22,8 @@ export function formatDate(isoDate) {
 export function formatWhen(event) {
     return `${formatDate(event.date)} // ${event.startTime}–${event.endTime} // ${event.venueName}`;
 }
+
+// Today as "2026-12-12" in local time, to compare with event dates
+export function todayIso() {
+    return new Date().toLocaleDateString("en-CA");
+}

@@ -1,6 +1,6 @@
 // Every call of PHP API is here
 
-/** Sends one request and returns the parsed JSON; throws an Error with .status and .data. */
+// Sends one request and returns the parsed JSON; throws an Error with .status and .data.
 async function request(method, path, body) {
     const response = await fetch("api" + path, {
         method,
@@ -34,4 +34,10 @@ export const api = {
     categories: () => request("GET", "/categories"),
     searchEvents: (filters) => request("GET", "/events?" + toQuery(filters)),
     getEvent: (id) => request("GET", `/events/${id}`),
+    // T3: organizers manage their events (admins may edit or cancel any event)
+    venues: () => request("GET", "/venues"),
+    myEvents: () => request("GET", "/my-events"),
+    createEvent: (event) => request("POST", "/events", event),
+    updateEvent: (id, event) => request("PUT", `/events/${id}`, event),
+    cancelEvent: (id) => request("POST", `/events/${id}/cancel`),
 };

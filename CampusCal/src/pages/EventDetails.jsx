@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api } from "../api.js";
 import { formatDate } from "../format.js";
+import ManageButtons from "../components/ManageButtons.jsx";
 import StatusPill from "../components/StatusPill.jsx";
 
 function DetailRow({ label, children }) {
@@ -33,8 +34,9 @@ function EventInfo({ event }) {
     );
 }
 
-// US-02 AC3: the date, time, venue, description and status of one event
-function EventDetails({ eventId, onBack }) {
+// US-02 AC3: the date, time, venue, description and status of one event.
+// T3: its organizer or an admin also gets Edit and Cancel
+function EventDetails({ eventId, user, onBack, onEdit }) {
     const [event, setEvent] = useState(null);
     const [error, setError] = useState("");
     useEffect(() => {
@@ -54,6 +56,9 @@ function EventDetails({ eventId, onBack }) {
             )}
             {!event && !error && <p>Loading…</p>}
             {event && <EventInfo event={event} />}
+            {event && (user.role === "admin" || Number(event.organizerId) === user.id) && (
+                <ManageButtons event={event} onEdit={onEdit} onCancelled={onBack} />
+            )}
         </section>
     );
 }

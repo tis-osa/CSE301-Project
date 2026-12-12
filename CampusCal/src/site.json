@@ -5,7 +5,8 @@
     ],
     "organizer": [
         { "id": "home", "label": "My start page" },
-        { "id": "browse", "label": "Browse events" }
+        { "id": "browse", "label": "Browse events" },
+        { "id": "my-events", "label": "My events" }
     ],
     "admin": [
         { "id": "home", "label": "My start page" },

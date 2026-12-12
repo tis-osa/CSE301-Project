@@ -9,6 +9,7 @@ export function useAppState() {
     const [user, setUser] = useState(undefined);
     const [page, setPage] = useState("welcome");
     const [eventId, setEventId] = useState(null);
+    const [editing, setEditing] = useState(null); // the event being edited, null = new event
     useEffect(() => {
         api.me()
             .then((result) => setUser(result.user))
@@ -27,5 +28,9 @@ export function useAppState() {
         setEventId(id);
         setPage("event");
     };
-    return { user, page, setPage, eventId, login, logout, openEvent };
+    const editEvent = (event) => {
+        setEditing(event);
+        setPage("event-form");
+    };
+    return { user, page, setPage, eventId, editing, login, logout, openEvent, editEvent };
 }
