@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-// US-02: search and view approved (OPEN) events.
+// US-02: search and view approved (OPEN) events. US-06 (T3): create, edit and cancel events.
 final class EventService {
     public const CATEGORIES = [
         'Academic',
@@ -13,6 +13,17 @@ final class EventService {
         'Other',
     ];
     private const SUGGESTION_COUNT = 3;
+    // US-06 AC2: the fields a new or edited event needs, with the names shown to the user
+    private const REQUIRED = [
+        'title' => 'title',
+        'date' => 'date',
+        'startTime' => 'start time',
+        'endTime' => 'end time',
+        'venueId' => 'venue',
+        'description' => 'description',
+    ];
+    // New events are published straight away. T5 (admin approval) changes this to PENDING_APPROVAL
+    private const NEW_EVENT_STATUS = 'OPEN';
 
     public function __construct(private EventRepository $events = new EventRepository()) {}
 
@@ -41,6 +52,97 @@ final class EventService {
     // AC3: date, time, venue, description and status of one open event
     public function get(int $id): array {
         return $this->events->findOpen($id) ?? throw new HttpException(404, 'Event not found');
+    }
+
+    public function venues(): array {
+        return $this->events->venues();
+    }
+
+    // "My events": every event of the logged-in organizer, including cancelled ones
+    public function mine(array $user): array {
+        return $this->events->listByOrganizer($user['id']);
+    }
+
+    // US-06 AC1: a valid event is saved and shows up in search
+    public function create(array $body, array $user): array {
+        $id = $this->events->create($this->validate($body), $user['id'], self::NEW_EVENT_STATUS);
+        return $this->events->findById($id);
+    }
+
+    // US-06 AC3: the change is saved, so every student sees it at once
+    public function update(int $id, array $body, array $user): array {
+        $this->findChangeable($id, $user);
+        $this->events->update($id, $this->validate($body));
+        return $this->events->findById($id);
+    }
+
+    // US-06 AC3: a cancelled event disappears from search (only OPEN events are listed)
+    public function cancel(int $id, array $user): array {
+        $this->findChangeable($id, $user);
+        $this->events->setStatus($id, 'CANCELLED');
+        return $this->events->findById($id);
+    }
+
+    // Only the event's organizer or an admin may change it, and only while it is upcoming
+    private function findChangeable(int $id, array $user): array {
+        $event = $this->events->findById($id) ?? throw new HttpException(404, 'Event not found');
+        if ($user['role'] !== 'admin' && (int) $event['organizerId'] !== $user['id']) {
+            throw new HttpException(403, 'You can only change your own events');
+        }
+        if ($event['date'] < date('Y-m-d')) {
+            throw new HttpException(409, 'Past events cannot be edited'); // FR-16
+        }
+        if (in_array($event['status'], ['CANCELLED', 'REJECTED', 'ARCHIVED'], true)) {
+            throw new HttpException(409, 'This event can no longer be changed');
+        }
+        return $event;
+    }
+
+    // US-06 AC2: checks a new or edited event and returns the clean values
+    private function validate(array $body): array {
+        $e = $this->requiredFields($body);
+        $this->checkDateAndTimes($e);
+        $e['venueId'] = (int) $e['venueId'];
+        if (!$this->events->venueExists($e['venueId'])) {
+            throw new HttpException(422, 'Unknown venue');
+        }
+        $e['category'] = $this->category($body) ?? 'Other';
+        $e['title'] = mb_substr($e['title'], 0, 150);
+        $e['description'] = mb_substr($e['description'], 0, 2000);
+        return $e;
+    }
+
+    // Names every missing field at once, e.g. "Please fill in: title, venue"
+    private function requiredFields(array $body): array {
+        $e = [];
+        foreach (array_keys(self::REQUIRED) as $key) {
+            $e[$key] = trim((string) ($body[$key] ?? ''));
+        }
+        $missing = array_keys(array_filter($e, fn($value) => $value === ''));
+        if ($missing) {
+            $names = array_map(fn($key) => self::REQUIRED[$key], $missing);
+            $message = 'Please fill in: ' . implode(', ', $names);
+            throw new HttpException(422, $message, ['missing' => $missing]);
+        }
+        return $e;
+    }
+
+    private function checkDateAndTimes(array $e): void {
+        $date = DateTime::createFromFormat('!Y-m-d', $e['date']);
+        if (!$date || $date->format('Y-m-d') !== $e['date']) {
+            throw new HttpException(422, 'Invalid date (use YYYY-MM-DD)');
+        }
+        if ($e['date'] < date('Y-m-d')) {
+            throw new HttpException(422, 'The date cannot be in the past');
+        }
+        foreach (['startTime', 'endTime'] as $key) {
+            if (!preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $e[$key])) {
+                throw new HttpException(422, 'Invalid ' . self::REQUIRED[$key] . ' (use HH:MM)');
+            }
+        }
+        if ($e['endTime'] <= $e['startTime']) {
+            throw new HttpException(422, 'The end time must be after the start time');
+        }
     }
 
     private function dateOrNull(array $query, string $key): ?string {

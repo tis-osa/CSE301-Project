@@ -1,9 +1,11 @@
 <?php
 declare(strict_types=1);
 
-// US-02: browse, search and open events. Every logged-in role may use these routes
+// US-02: browse, search and open events (every logged-in role)
+// US-06 (T3): organizers create events; the event's organizer or an admin edits or cancels it
 final class EventController {
     private const ALL = ['student', 'organizer', 'admin'];
+    private const MANAGERS = ['organizer', 'admin'];
 
     public function __construct(private EventService $events) {}
 
@@ -15,6 +17,26 @@ final class EventController {
             '/events/{id}',
             self::ALL,
             fn($p) => $this->events->get((int) $p['id']),
+        );
+        $router->add('GET', '/venues', self::MANAGERS, fn() => $this->events->venues());
+        $router->add('GET', '/my-events', ['organizer'], fn($p, $u) => $this->events->mine($u));
+        $router->add(
+            'POST',
+            '/events',
+            ['organizer'],
+            fn($p, $u, $body) => $this->events->create($body, $u),
+        );
+        $router->add(
+            'PUT',
+            '/events/{id}',
+            self::MANAGERS,
+            fn($p, $u, $body) => $this->events->update((int) $p['id'], $body, $u),
+        );
+        $router->add(
+            'POST',
+            '/events/{id}/cancel',
+            self::MANAGERS,
+            fn($p, $u) => $this->events->cancel((int) $p['id'], $u),
         );
     }
 }
