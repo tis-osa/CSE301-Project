@@ -18,7 +18,8 @@ function MenuToggle({ isOpen, onToggle }) {
     );
 }
 
-function NavLinks({ pages, current, onNavigate, lastLink, isOpen }) {
+// badges: a number to show next to a page's link, e.g. unread notifications (T6)
+function NavLinks({ pages, current, onNavigate, lastLink, isOpen, badges }) {
     return (
         <ul className={`navbar-links ${isOpen ? "active" : ""}`}>
             {pages.map((page) => (
@@ -28,6 +29,9 @@ function NavLinks({ pages, current, onNavigate, lastLink, isOpen }) {
                         onClick={() => onNavigate(page.id)}
                     >
                         {page.label}
+                        {badges[page.id] > 0 && (
+                            <span className="nav-badge">{badges[page.id]}</span>
+                        )}
                     </button>
                 </li>
             ))}
@@ -40,7 +44,7 @@ function NavLinks({ pages, current, onNavigate, lastLink, isOpen }) {
     );
 }
 
-function Navigation({ user, current, onNavigate, onLogout }) {
+function Navigation({ user, current, onNavigate, onLogout, badges = {} }) {
     const [isOpen, setIsOpen] = useState(false);
     const pages = user ? site[user.role] : [{ id: "welcome", label: "Home" }];
     const go = (id) => {
@@ -67,6 +71,7 @@ function Navigation({ user, current, onNavigate, onLogout }) {
                 onNavigate={go}
                 isOpen={isOpen}
                 lastLink={lastLink}
+                badges={badges}
             />
             {user && <span className="navbar-user">{user.name}</span>}
         </nav>

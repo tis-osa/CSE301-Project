@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api } from "../api.js";
 import { formatDate } from "../format.js";
 import ManageButtons from "../components/ManageButtons.jsx";
+import SaveButton from "../components/SaveButton.jsx";
 import StatusPill from "../components/StatusPill.jsx";
 
 function DetailRow({ label, children }) {
@@ -35,7 +36,7 @@ function EventInfo({ event }) {
 }
 
 // US-02 AC3: the date, time, venue, description and status of one event.
-// T3: its organizer or an admin also gets Edit and Cancel
+// T3: its organizer or an admin also gets Edit and Cancel. T6: students get Save (US-04)
 function EventDetails({ eventId, user, onBack, onEdit }) {
     const [event, setEvent] = useState(null);
     const [error, setError] = useState("");
@@ -47,7 +48,7 @@ function EventDetails({ eventId, user, onBack, onEdit }) {
     return (
         <section className="page narrow-left">
             <button className="btn ghost" onClick={onBack}>
-                ← Back to events
+                ← Back
             </button>
             {error && (
                 <p className="error" role="alert">
@@ -56,6 +57,7 @@ function EventDetails({ eventId, user, onBack, onEdit }) {
             )}
             {!event && !error && <p>Loading…</p>}
             {event && <EventInfo event={event} />}
+            {event && user.role === "student" && <SaveButton event={event} />}
             {event && (user.role === "admin" || Number(event.organizerId) === user.id) && (
                 <ManageButtons event={event} onEdit={onEdit} onCancelled={onBack} />
             )}

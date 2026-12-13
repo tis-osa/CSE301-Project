@@ -7,7 +7,9 @@ import EventDetails from "./pages/EventDetails.jsx";
 import EventForm from "./pages/EventForm.jsx";
 import Home from "./pages/Home.jsx";
 import Login from "./pages/Login.jsx";
+import MyCalendar from "./pages/MyCalendar.jsx";
 import MyEvents from "./pages/MyEvents.jsx";
+import Notifications from "./pages/Notifications.jsx";
 import RoleHome from "./pages/RoleHome.jsx";
 
 // The pages a logged-in user can see. The server still checks the role on every request
@@ -19,7 +21,7 @@ function UserPage({ app }) {
         return <Browse onOpenEvent={app.openEvent} />;
     }
     if (page === "event") {
-        const back = () => setPage("browse");
+        const back = () => setPage(app.backTo);
         return <EventDetails eventId={eventId} user={user} onBack={back} onEdit={app.editEvent} />;
     }
     if (page === "my-events") {
@@ -27,6 +29,12 @@ function UserPage({ app }) {
     }
     if (page === "event-form") {
         return <EventForm event={app.editing} onDone={afterSave} />;
+    }
+    if (page === "my-calendar") {
+        return <MyCalendar onOpenEvent={app.openEvent} />;
+    }
+    if (page === "notifications") {
+        return <Notifications onCount={app.setUnread} />;
     }
     return <RoleHome user={user} />;
 }
@@ -54,6 +62,7 @@ function App() {
                 current={app.page}
                 onNavigate={app.setPage}
                 onLogout={app.logout}
+                badges={{ notifications: app.unread }}
             />
             <main className="App">
                 <CurrentPage app={app} />

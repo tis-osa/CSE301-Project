@@ -1,7 +1,9 @@
 {
     "student": [
         { "id": "home", "label": "My start page" },
-        { "id": "browse", "label": "Browse events" }
+        { "id": "browse", "label": "Browse events" },
+        { "id": "my-calendar", "label": "My calendar" },
+        { "id": "notifications", "label": "Notifications" }
     ],
     "organizer": [
         { "id": "home", "label": "My start page" },

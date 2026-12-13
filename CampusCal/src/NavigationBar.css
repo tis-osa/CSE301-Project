@@ -93,3 +93,17 @@
     height: 36px;
     width: auto;
 }
+
+/* T6: unread notifications */
+.nav-badge {
+    display: inline-block;
+    min-width: 1.3em;
+    margin-left: 6px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #f76161;
+    color: #fff;
+    font-size: 0.8em;
+    font-weight: 700;
+    text-align: center;
+}
