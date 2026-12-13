@@ -3,6 +3,8 @@
  * Shared helpers for the integration tests (T2 onwards). Each test talks to the running API
  * over HTTP, like the browser does. Run against the TEST database only, see the README.
  */
+$config = require __DIR__ . '/../api/config.php';
+date_default_timezone_set($config['timezone']); // same clock as the API, for reminder times (T6)
 $base = rtrim($argv[1] ?? 'http://127.0.0.1:8099', '/');
 $pass = 0;
 $fail = 0;
@@ -44,9 +46,10 @@ function day(int $offset): string {
 
 // Direct connection to the test database, using the same settings as the API
 function db(): PDO {
+    global $config;
     static $pdo = null;
     if ($pdo === null) {
-        $cfg = require __DIR__ . '/../api/config.php';
+        $cfg = $config;
         // the tests add and delete rows, so never let them touch the real database
         if (!str_ends_with($cfg['db_name'], '_test')) {
             fwrite(STDERR, "Stopped: set DB_NAME=jeffquant_test in this terminal first.\n");

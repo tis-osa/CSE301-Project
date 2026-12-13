@@ -40,4 +40,10 @@ export const api = {
     createEvent: (event) => request("POST", "/events", event),
     updateEvent: (id, event) => request("PUT", `/events/${id}`, event),
     cancelEvent: (id) => request("POST", `/events/${id}/cancel`),
+    // T6: a student's calendar (US-04) and notifications (US-05)
+    myCalendar: () => request("GET", "/my-calendar"),
+    saveEvent: (id) => request("POST", `/events/${id}/save`),
+    removeSaved: (id) => request("DELETE", `/events/${id}/save`),
+    notifications: () => request("GET", "/notifications"),
+    readNotifications: () => request("POST", "/notifications/read"),
 };

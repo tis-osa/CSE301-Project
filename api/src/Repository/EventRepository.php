@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-// Data access for events and venues (T2 reads, T3 creates, edits and cancels)
+// Data access for events and venues (T2 reads, T3 creates, edits and cancels, T6 saved events)
 final class EventRepository {
     private const SELECT = 'SELECT e.id, e.title, e.description, e.category, e.event_date AS date,
         TIME_FORMAT(e.start_time, "%H:%i") AS startTime,
@@ -60,6 +60,15 @@ final class EventRepository {
     public function listByOrganizer(int $organizerId): array {
         $sql = self::SELECT . ' WHERE e.organizer_id = ? ORDER BY e.event_date, e.start_time';
         return $this->fetchAll($sql, [$organizerId]);
+    }
+
+    // T6: the events one student saved, any status, soonest first ("My calendar")
+    public function listSavedBy(int $userId): array {
+        $sql =
+            self::SELECT .
+            ' JOIN saved_events s ON s.event_id = e.id
+            WHERE s.user_id = ? ORDER BY e.event_date, e.start_time';
+        return $this->fetchAll($sql, [$userId]);
     }
 
     // T3: saves a new event and returns its id. $e comes from EventService::validate

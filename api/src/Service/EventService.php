@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 // US-02: search and view approved (OPEN) events. US-06 (T3): create, edit and cancel events.
+// T6: edits and cancellations notify the students who saved the event (US-05)
 final class EventService {
     public const CATEGORIES = [
         'Academic',
@@ -25,7 +26,11 @@ final class EventService {
     // New events are published straight away. T5 (admin approval) changes this to PENDING_APPROVAL
     private const NEW_EVENT_STATUS = 'OPEN';
 
-    public function __construct(private EventRepository $events = new EventRepository()) {}
+    public function __construct(
+        private EventRepository $events = new EventRepository(),
+        private SavedEventRepository $saved = new SavedEventRepository(),
+        private NotificationService $notifier = new NotificationService(),
+    ) {}
 
     /**
      * Returns ['events' => matches, 'upcoming' => suggestions]. Suggestions are only filled when
@@ -49,9 +54,11 @@ final class EventService {
         return ['events' => $events, 'upcoming' => $upcoming];
     }
 
-    // AC3: date, time, venue, description and status of one open event
-    public function get(int $id): array {
-        return $this->events->findOpen($id) ?? throw new HttpException(404, 'Event not found');
+    // AC3: date, time, venue, description and status of one open event.
+    // T6: "saved" tells the page to show Saved instead of the Save button (US-04 AC2)
+    public function get(int $id, array $user): array {
+        $event = $this->events->findOpen($id) ?? throw new HttpException(404, 'Event not found');
+        return $event + ['saved' => $this->saved->isSaved($user['id'], $id)];
     }
 
     public function venues(): array {
@@ -71,16 +78,20 @@ final class EventService {
 
     // US-06 AC3: the change is saved, so every student sees it at once
     public function update(int $id, array $body, array $user): array {
-        $this->findChangeable($id, $user);
+        $old = $this->findChangeable($id, $user);
         $this->events->update($id, $this->validate($body));
-        return $this->events->findById($id);
+        $new = $this->events->findById($id);
+        $this->notifier->eventChanged($old, $new); // T6: US-05 AC2
+        return $new;
     }
 
     // US-06 AC3: a cancelled event disappears from search (only OPEN events are listed)
     public function cancel(int $id, array $user): array {
         $this->findChangeable($id, $user);
         $this->events->setStatus($id, 'CANCELLED');
-        return $this->events->findById($id);
+        $event = $this->events->findById($id);
+        $this->notifier->eventCancelled($event); // T6: US-05 AC3
+        return $event;
     }
 
     // Only the event's organizer or an admin may change it, and only while it is upcoming

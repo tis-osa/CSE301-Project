@@ -16,7 +16,7 @@ final class EventController {
             'GET',
             '/events/{id}',
             self::ALL,
-            fn($p) => $this->events->get((int) $p['id']),
+            fn($p, $u) => $this->events->get((int) $p['id'], $u),
         );
         $router->add('GET', '/venues', self::MANAGERS, fn() => $this->events->venues());
         $router->add('GET', '/my-events', ['organizer'], fn($p, $u) => $this->events->mine($u));

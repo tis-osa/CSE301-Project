@@ -12,3 +12,4 @@ spl_autoload_register(function (string $class): void {
     }
 });
 Database::init($config);
+Mailer::init($config);
