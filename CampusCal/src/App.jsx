@@ -13,6 +13,7 @@ import MyEvents from "./pages/MyEvents.jsx";
 import Notifications from "./pages/Notifications.jsx";
 import Reports from "./pages/Reports.jsx";
 import RoleHome from "./pages/RoleHome.jsx";
+import Settings from "./pages/Settings.jsx";
 
 // The pages a logged-in user can see. The server still checks the role on every request
 function UserPage({ app }) {
@@ -41,6 +42,9 @@ function UserPage({ app }) {
     if (page === "approvals") {
         return <Approvals />;
     }
+    if (page === "settings") {
+        return <Settings />;
+    }
     if (page === "notifications") {
         return <Notifications onCount={app.setUnread} />;
     }
@@ -54,6 +58,9 @@ function CurrentPage({ app }) {
     }
     if (app.page === "login") {
         return <Login onLogin={app.login} />;
+    }
+    if (app.page === "settings") {
+        return <Settings />;
     }
     return <Home onLoginClick={() => app.setPage("login")} />;
 }

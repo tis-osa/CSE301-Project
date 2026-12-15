@@ -1,4 +1,4 @@
-import { formatWhen, isFull } from "../format.js";
+import { categoryStyle, formatWhen, isFull } from "../format.js";
 import StatusPill from "./StatusPill.jsx";
 
 // One event in a grid. Clicking "View details" opens the event (US-02 AC3).
@@ -9,7 +9,10 @@ function EventCard({ event, onOpen, children }) {
             <h3>{event.title}</h3>
             <p className="meta">{formatWhen(event)}</p>
             <p>
-                <span className="tag">{event.category}</span> <StatusPill status={event.status} />
+                <span className="tag" style={categoryStyle(event.category)}>
+                    {event.category}
+                </span>{" "}
+                <StatusPill status={event.status} />
                 {isFull(event) && <span className="pill FULL">Full</span>}
             </p>
             {event.capacity !== null && (

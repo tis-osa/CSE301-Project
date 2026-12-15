@@ -1,13 +1,10 @@
 :root {
     --on-accent: #fff;
-    --bad: #f76161;
+    --bad: #c0392b;
 }
 
-@media (prefers-color-scheme: dark) {
-    :root {
-        --on-accent: #16171d;
-        --bad: #f87171;
-    }
+[data-theme="dark"] {
+    --bad: #f87171;
 }
 
 .App {
@@ -32,11 +29,10 @@
 }
 
 .card {
-    background: var(--bg);
+    background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 10px;
+    border-radius: 12px;
     padding: 16px;
-    box-shadow: var(--shadow);
 }
 
 .btn {
@@ -111,15 +107,13 @@ input {
 
 /* ---- T2: browse and event details ---- */
 :root {
-    --ok: #1b7a43;
+    --ok: #1f8a57;
     --warn: #8a6100;
 }
 
-@media (prefers-color-scheme: dark) {
-    :root {
-        --ok: #4ade80;
-        --warn: #fbbf24;
-    }
+[data-theme="dark"] {
+    --ok: #4ade80;
+    --warn: #fbbf24;
 }
 
 .page h2 {
@@ -432,4 +426,200 @@ textarea {
 .actions textarea {
     flex-basis: 100%;
     min-height: 70px;
+}
+
+/* Plain HTML design: Settings controls */
+.settings {
+    padding-top: 4px;
+    padding-bottom: 4px;
+    text-align: left;
+}
+
+.setting {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.setting:last-child {
+    border-bottom: 0;
+}
+
+.setting .meta {
+    margin: 2px 0 0;
+}
+
+.seg {
+    display: inline-flex;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.seg button {
+    font: inherit;
+    font-size: 14px;
+    border: 0;
+    background: var(--bg);
+    color: var(--text-h);
+    padding: 6px 14px;
+    cursor: pointer;
+}
+
+.seg button + button {
+    border-left: 1px solid var(--border);
+}
+
+.seg button[aria-pressed="true"] {
+    background: var(--accent);
+    color: #fff;
+}
+
+.switch {
+    width: 52px;
+    height: 30px;
+    border-radius: 999px;
+    border: 0;
+    background: var(--border);
+    position: relative;
+    cursor: pointer;
+}
+
+.switch::after {
+    content: "";
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #fff;
+}
+
+.switch[aria-checked="true"] {
+    background: var(--accent);
+}
+
+.switch[aria-checked="true"]::after {
+    transform: translateX(22px);
+}
+
+.lead {
+    font-size: 18px;
+    max-width: 60ch;
+    margin: 0 auto 8px;
+}
+
+/* Plain HTML design: category colours (set by categoryStyle) and calendar days */
+.tag,
+.cal-chip {
+    border-color: transparent;
+}
+
+.cal-day.today {
+    background: var(--today);
+}
+
+.cal-day:hover:not(.today) {
+    background: var(--hover);
+}
+
+/* Plain HTML design: motion. Settings > Reduce animations turns all of it off */
+.btn,
+.navbar-links .nav-link,
+.seg button,
+.cal-chip,
+.card.event,
+.switch::after {
+    transition:
+        transform 0.25s var(--spring),
+        box-shadow 0.25s,
+        background 0.2s,
+        color 0.2s,
+        filter 0.2s;
+}
+
+.btn:hover:not(:disabled),
+.navbar-links .nav-link:hover {
+    transform: translateY(-2px);
+}
+
+.btn:hover:not(:disabled) {
+    box-shadow: var(--shadow);
+}
+
+.btn:active:not(:disabled),
+.cal-chip:active {
+    transform: scale(0.95);
+}
+
+.card.event:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow);
+}
+
+.cal-chip {
+    animation: chipIn 0.45s var(--spring) backwards;
+    animation-delay: var(--d, 0ms);
+}
+
+.cal-chip:hover:not(:disabled) {
+    transform: translateY(-1px) scale(1.04);
+    filter: brightness(1.08);
+}
+
+.page,
+.cal-grid {
+    animation: fadeUp 0.35s ease;
+}
+
+.enter {
+    animation: fadeUp 0.45s ease backwards;
+}
+
+.cal-day.today .cal-number {
+    animation: pulse 2s ease-out infinite;
+}
+
+@keyframes chipIn {
+    from {
+        opacity: 0;
+        transform: translateY(6px) scale(0.9);
+    }
+}
+
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+}
+
+@keyframes pulse {
+    0% {
+        box-shadow: 0 0 0 0 var(--accent-border);
+    }
+    100% {
+        box-shadow: 0 0 0 10px transparent;
+    }
+}
+
+[data-motion="reduced"] *,
+[data-motion="reduced"] *::before,
+[data-motion="reduced"] *::after {
+    animation: none !important;
+    transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+    }
 }

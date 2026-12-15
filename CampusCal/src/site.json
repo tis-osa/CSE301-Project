@@ -3,18 +3,21 @@
         { "id": "home", "label": "My start page" },
         { "id": "browse", "label": "Browse events" },
         { "id": "my-calendar", "label": "My calendar" },
-        { "id": "notifications", "label": "Notifications" }
+        { "id": "notifications", "label": "Notifications" },
+        { "id": "settings", "label": "Settings" }
     ],
     "organizer": [
         { "id": "home", "label": "My start page" },
         { "id": "browse", "label": "Browse events" },
         { "id": "my-events", "label": "My events" },
         { "id": "reports", "label": "Reports" },
-        { "id": "notifications", "label": "Notifications" }
+        { "id": "notifications", "label": "Notifications" },
+        { "id": "settings", "label": "Settings" }
     ],
     "admin": [
         { "id": "home", "label": "My start page" },
         { "id": "browse", "label": "Browse events" },
-        { "id": "approvals", "label": "Approvals" }
+        { "id": "approvals", "label": "Approvals" },
+        { "id": "settings", "label": "Settings" }
     ]
 }
