@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 // US-02: search and view approved (OPEN) events. US-06 (T3): create, edit and cancel events.
 // T6: edits and cancellations notify the students who saved the event (US-05)
+// T4: an event cannot overlap another one in the same venue (US-07)
 final class EventService {
     public const CATEGORIES = [
         'Academic',
@@ -72,14 +73,18 @@ final class EventService {
 
     // US-06 AC1: a valid event is saved and shows up in search
     public function create(array $body, array $user): array {
-        $id = $this->events->create($this->validate($body), $user['id'], self::NEW_EVENT_STATUS);
+        $e = $this->validate($body);
+        $this->checkClash($e); // T4: US-07
+        $id = $this->events->create($e, $user['id'], self::NEW_EVENT_STATUS);
         return $this->events->findById($id);
     }
 
     // US-06 AC3: the change is saved, so every student sees it at once
     public function update(int $id, array $body, array $user): array {
         $old = $this->findChangeable($id, $user);
-        $this->events->update($id, $this->validate($body));
+        $e = $this->validate($body);
+        $this->checkClash($e, $id); // T4: the event never clashes with itself
+        $this->events->update($id, $e);
         $new = $this->events->findById($id);
         $this->notifier->eventChanged($old, $new); // T6: US-05 AC2
         return $new;
@@ -92,6 +97,19 @@ final class EventService {
         $event = $this->events->findById($id);
         $this->notifier->eventCancelled($event); // T6: US-05 AC3
         return $event;
+    }
+
+    // T4, US-07 AC1: denies a slot that overlaps an open or pending event in the same venue and
+    // names that event. AC2: no clash, nothing happens. Public so T5 can check again on publish
+    public function checkClash(array $e, int $ignoreId = 0): void {
+        $clash = $this->events->findClash($e, $ignoreId);
+        if ($clash) {
+            $message =
+                "This clashes with \"{$clash['title']}\" in {$clash['venueName']} on " .
+                "{$clash['date']}, {$clash['startTime']}-{$clash['endTime']}. " .
+                'Please choose another time or venue.';
+            throw new HttpException(409, $message, ['clash' => $clash]);
+        }
     }
 
     // Only the event's organizer or an admin may change it, and only while it is upcoming

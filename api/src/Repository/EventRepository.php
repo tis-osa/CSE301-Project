@@ -1,7 +1,8 @@
 <?php
 declare(strict_types=1);
 
-// Data access for events and venues (T2 reads, T3 creates, edits and cancels, T6 saved events)
+// Data access for events and venues (T2 reads, T3 creates, edits and cancels, T4 clashes,
+// T6 saved events)
 final class EventRepository {
     private const SELECT = 'SELECT e.id, e.title, e.description, e.category, e.event_date AS date,
         TIME_FORMAT(e.start_time, "%H:%i") AS startTime,
@@ -102,6 +103,18 @@ final class EventRepository {
 
     public function venueExists(int $id): bool {
         return (bool) $this->fetchAll('SELECT id FROM venues WHERE id = ?', [$id]);
+    }
+
+    // T4: an open or pending event in the same venue whose time overlaps, or null.
+    // Two slots overlap when each starts before the other ends, so 14:00-16:00 and 16:00-17:00 do not
+    public function findClash(array $e, int $ignoreId): ?array {
+        $sql =
+            self::SELECT .
+            " WHERE e.venue_id = ? AND e.event_date = ? AND e.id <> ?
+            AND e.status IN ('OPEN', 'PENDING_APPROVAL') AND e.start_time < ? AND e.end_time > ?
+            LIMIT 1";
+        $args = [$e['venueId'], $e['date'], $ignoreId, $e['endTime'], $e['startTime']];
+        return $this->fetchAll($sql, $args)[0] ?? null;
     }
 
     private function values(array $e): array {
