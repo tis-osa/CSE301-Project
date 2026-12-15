@@ -8,15 +8,13 @@ final class EventRepository {
         TIME_FORMAT(e.start_time, "%H:%i") AS startTime,
         TIME_FORMAT(e.end_time, "%H:%i") AS endTime,
         e.venue_id AS venueId, v.name AS venueName,
-        e.organizer_id AS organizerId, u.name AS organizerName, e.status, e.capacity,
+        e.organizer_id AS organizerId, u.name AS organizerName, e.status,
+        e.rejection_comment AS rejectionComment, e.capacity,
         (SELECT COUNT(*) FROM saved_events c
             WHERE c.event_id = e.id AND c.status = "CONFIRMED") AS confirmed';
     private const FROM = ' FROM events e JOIN venues v ON v.id = e.venue_id
         JOIN users u ON u.id = e.organizer_id';
     private const SELECT = 'SELECT ' . self::COLUMNS . self::FROM;
-        e.organizer_id AS organizerId, u.name AS organizerName, e.status,
-        e.rejection_comment AS rejectionComment
-        FROM events e JOIN venues v ON v.id = e.venue_id JOIN users u ON u.id = e.organizer_id';
 
     // Open events from $from on that match the optional filters, in date order (US-02 AC1)
     public function searchOpen(
