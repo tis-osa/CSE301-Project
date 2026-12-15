@@ -46,4 +46,6 @@ export const api = {
     removeSaved: (id) => request("DELETE", `/events/${id}/save`),
     notifications: () => request("GET", "/notifications"),
     readNotifications: () => request("POST", "/notifications/read"),
+    // T8: how many students saved the organizer's events (US-08)
+    interestReport: () => request("GET", "/reports/interest"),
 };

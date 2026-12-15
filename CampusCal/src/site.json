@@ -8,7 +8,8 @@
     "organizer": [
         { "id": "home", "label": "My start page" },
         { "id": "browse", "label": "Browse events" },
-        { "id": "my-events", "label": "My events" }
+        { "id": "my-events", "label": "My events" },
+        { "id": "reports", "label": "Reports" }
     ],
     "admin": [
         { "id": "home", "label": "My start page" },

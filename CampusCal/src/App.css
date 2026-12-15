@@ -371,3 +371,47 @@ textarea {
         font-size: 0.8em;
     }
 }
+
+/* T8: interest report */
+.table-scroll {
+    overflow-x: auto; /* the table scrolls on a phone instead of the page */
+}
+
+.report {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.report th,
+.report td {
+    padding: 8px;
+    border-bottom: 1px solid var(--border);
+}
+
+.number {
+    text-align: right;
+    font-weight: 600;
+}
+
+.bars {
+    list-style: none;
+    padding: 0;
+    max-width: 600px;
+}
+
+.bars li {
+    display: grid;
+    grid-template-columns: 100px 1fr 40px;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
+.bar {
+    display: block;
+    height: 14px;
+    min-width: 2px;
+    border-radius: 4px;
+    background: var(--accent);
+}
