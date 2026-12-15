@@ -371,3 +371,15 @@ textarea {
         font-size: 0.8em;
     }
 }
+
+/* T7: Full badge and Manage waitlist */
+.pill.FULL {
+    color: var(--bad);
+    border-color: var(--bad);
+}
+
+.waitlist ol {
+    margin: 6px 0 0;
+    padding-left: 20px;
+    text-align: left;
+}

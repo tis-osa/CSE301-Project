@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { api } from "../api.js";
 import EventCard from "../components/EventCard.jsx";
 import ManageButtons from "../components/ManageButtons.jsx";
+import WaitlistPanel from "../components/WaitlistPanel.jsx";
+import { isFull } from "../format.js";
 
 // US-06: the organizer's own events, any status, with Create, Edit and Cancel
 function MyEvents({ onEdit }) {
@@ -34,6 +36,7 @@ function MyEvents({ onEdit }) {
                 {(events || []).map((event) => (
                     <EventCard key={event.id} event={event}>
                         <ManageButtons event={event} onEdit={onEdit} onCancelled={load} />
+                        {isFull(event) && <WaitlistPanel eventId={event.id} />}
                     </EventCard>
                 ))}
             </div>

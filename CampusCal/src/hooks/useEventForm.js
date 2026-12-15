@@ -9,12 +9,15 @@ const EMPTY = {
     endTime: "",
     venueId: "",
     description: "",
+    capacity: "", // T7: empty = no limit
 };
 
 // Form values, the venue and category lists, and saving for a new or edited event (US-06)
 export function useEventForm(event, onDone) {
     const [values, setValues] = useState(() =>
-        event ? Object.fromEntries(Object.keys(EMPTY).map((key) => [key, event[key]])) : EMPTY,
+        event
+            ? Object.fromEntries(Object.keys(EMPTY).map((key) => [key, event[key] ?? ""]))
+            : EMPTY,
     );
     const [lists, setLists] = useState({ venues: [], categories: [] });
     const [error, setError] = useState("");

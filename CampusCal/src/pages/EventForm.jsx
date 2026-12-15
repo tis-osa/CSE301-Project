@@ -45,6 +45,14 @@ function WhereFields({ form }) {
                     <Options items={form.lists.categories} />
                 </select>
             </Field>
+            <Field label="Places (empty = no limit)">
+                <input
+                    type="number"
+                    min="1"
+                    value={form.values.capacity}
+                    onChange={form.set("capacity")}
+                />
+            </Field>
         </div>
     );
 }
