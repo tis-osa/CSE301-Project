@@ -33,6 +33,7 @@ export const api = {
     roleHome: (role) => request("GET", `/${role}/home`),
     categories: () => request("GET", "/categories"),
     searchEvents: (filters) => request("GET", "/events?" + toQuery(filters)),
+    eventPreview: () => request("GET", "/events/preview"),
     getEvent: (id) => request("GET", `/events/${id}`),
     // T3: organizers manage their events (admins may edit or cancel any event)
     venues: () => request("GET", "/venues"),

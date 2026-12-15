@@ -16,7 +16,7 @@ function Notifications({ onCount }) {
             .catch((err) => setError(err.message));
     }, [onCount]);
     return (
-        <section className="page narrow">
+        <section className="page">
             <h2>Notifications</h2>
             {error && (
                 <p className="error" role="alert">

@@ -1,108 +1,59 @@
+/* Header from the plain design: light bar that stays on top, current page as a blue pill */
 .navbar {
     display: flex;
-    justify-content: space-between;
+    flex-wrap: wrap;
     align-items: center;
-    background-color: var(--bg);
-    color: var(--text-h);
-    border-bottom: 1px solid var(--border);
-    padding: 0.6rem 1.25rem;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 20px;
+    border-bottom: 1px solid var(--line);
+    background: var(--bg);
     position: sticky;
     top: 0;
     z-index: 10;
 }
 
-.navbar-brand a {
-    color: var(--text-h);
-    font-size: 1.5rem;
-    font-weight: bold;
+.navbar-brand {
+    font-size: 26px;
+    color: var(--ink);
     text-decoration: none;
+}
+
+.navbar-brand b {
+    color: var(--brand);
+    font-weight: 600;
 }
 
 .navbar-links {
     display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
     list-style: none;
-    gap: 0.25rem;
-    margin: 0;
+    margin: 0 0 0 auto;
     padding: 0;
 }
 
-.navbar-links a {
-    color: var(--text-h);
-    text-decoration: none;
+.navbar-links .nav-link {
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    padding: 8px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.navbar-links .nav-link.current {
+    background: var(--brand);
+    color: #fff;
+}
+
+.navbar-user {
+    font-size: 13px;
+    color: var(--sub);
 }
 
 .navbar-toggle {
     display: none;
-    flex-direction: column;
-    background: transparent;
-    border: none;
-    cursor: pointer;
-    gap: 0.3rem;
-}
-
-.navbar-toggle .bar {
-    width: 25px;
-    height: 3px;
-    background-color: var(--text-h);
-}
-
-@media (max-width: 768px) {
-    .navbar-toggle {
-        display: flex;
-    }
-
-    .navbar-links {
-        display: none;
-        flex-direction: column;
-        position: absolute;
-        top: 60px;
-        left: 0;
-        width: 100%;
-        background-color: var(--bg);
-        border-bottom: 1px solid var(--border);
-        text-align: center;
-        z-index: 10;
-        padding: 1rem 0;
-    }
-
-    .navbar-links.active {
-        display: flex;
-    }
-}
-
-.navbar-links .nav-link {
-    background: transparent;
-    border: none;
-    color: var(--text-h);
-    font: inherit;
-    cursor: pointer;
-    padding: 8px 12px;
-    border-radius: 8px;
-}
-
-.navbar-links .nav-link:hover {
-    background: var(--accent-bg);
-}
-
-.navbar-links .nav-link.current {
-    background: var(--accent);
-    color: #fff;
-}
-
-.navbar {
-    gap: 1rem;
-    flex-wrap: wrap;
-}
-
-.navbar-user {
-    font-size: 0.9rem;
-    opacity: 0.85;
-}
-
-.navbar-logo {
-    display: block;
-    height: 36px;
-    width: auto;
 }
 
 /* T6: unread notifications */
@@ -112,9 +63,42 @@
     margin-left: 6px;
     padding: 0 5px;
     border-radius: 999px;
-    background: #f76161;
+    background: var(--bad);
     color: #fff;
     font-size: 0.8em;
     font-weight: 700;
     text-align: center;
+}
+
+@media (max-width: 760px) {
+    .navbar-toggle {
+        display: inline-flex;
+        align-items: center;
+        height: 40px;
+        padding: 0 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--bg);
+        cursor: pointer;
+    }
+
+    .navbar-links {
+        display: none;
+        width: 100%;
+        flex-direction: column;
+        margin: 0;
+    }
+
+    .navbar-links.active {
+        display: flex;
+    }
+
+    .navbar-links .nav-link {
+        width: 100%;
+        text-align: left;
+    }
+
+    .navbar-user {
+        display: none;
+    }
 }

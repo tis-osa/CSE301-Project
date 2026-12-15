@@ -61,7 +61,7 @@ function WhereFields({ form }) {
 function EventForm({ event, onDone }) {
     const form = useEventForm(event, onDone);
     return (
-        <section className="page narrow-left">
+        <section className="page">
             <button className="btn ghost" onClick={onDone}>
                 ← Back
             </button>

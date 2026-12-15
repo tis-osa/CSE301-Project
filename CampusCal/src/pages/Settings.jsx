@@ -29,8 +29,8 @@ function Settings() {
     };
     return (
         <section className="page narrow">
-            <h2>Settings</h2>
-            <div className="card settings">
+            <h1>Settings</h1>
+            <div className="card settings enter">
                 <Setting title="Theme" help="System follows your computer's light or dark mode.">
                     <div className="seg" role="group" aria-label="Theme">
                         {THEMES.map(([id, label]) => (
@@ -47,7 +47,7 @@ function Settings() {
                 <Setting
                     title="Reduce animations"
                     labelId="motion-label"
-                    help="Turns off the hover pops and sliding."
+                    help="Turns off the hover pops and sliding transitions."
                 >
                     <button
                         className="switch"
@@ -63,7 +63,7 @@ function Settings() {
                     </button>
                 </Setting>
             </div>
-            <p className="meta space">Saved in this browser and used on every page.</p>
+            <p className="hint">Settings are saved in this browser and apply to every page.</p>
         </section>
     );
 }

@@ -12,6 +12,8 @@ final class EventController {
     public function register(Router $router): void {
         $router->add('GET', '/categories', self::ALL, fn() => EventService::CATEGORIES);
         $router->add('GET', '/events', self::ALL, fn() => $this->events->search($_GET));
+        // visitors get a preview only (before /events/{id}, so "preview" is not read as an id)
+        $router->add('GET', '/events/preview', [], fn() => $this->events->preview());
         $router->add(
             'GET',
             '/events/{id}',

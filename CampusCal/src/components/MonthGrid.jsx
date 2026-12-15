@@ -1,7 +1,7 @@
-import { addMonths, monthDays, monthName } from "../calendar.js";
+import { monthDays } from "../calendar.js";
 import { categoryStyle, todayIso } from "../format.js";
 
-const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
 // One event in a day, in its category's colour. Cancelled ones are crossed out and cannot be
 // opened (US-05 AC3); a student's waitlisted ones say so (T7)
@@ -11,7 +11,7 @@ function Chip({ event, onOpen, delay }) {
     const label = `${event.startTime} ${event.title}${isOpen ? waiting : " (Cancelled)"}`;
     return (
         <button
-            className={"cal-chip " + event.status}
+            className={"chip " + event.status}
             style={{ ...(isOpen ? categoryStyle(event.category) : {}), "--d": `${delay}ms` }}
             disabled={!isOpen}
             onClick={() => onOpen(event.id)}
@@ -22,66 +22,40 @@ function Chip({ event, onOpen, delay }) {
     );
 }
 
-// Previous, Today and Next, with the month's name. month is written "2026-12"
-export function MonthNav({ title, month, onChange }) {
-    const thisMonth = todayIso().slice(0, 7);
-    return (
-        <div className="page-head">
-            <h2>
-                {title}: {monthName(month)}
-            </h2>
-            <div className="actions">
-                <button
-                    className="btn ghost"
-                    onClick={() => onChange(addMonths(month, -1))}
-                    aria-label="Previous month"
-                >
-                    ‹
-                </button>
-                <button className="btn ghost" onClick={() => onChange(thisMonth)}>
-                    Today
-                </button>
-                <button
-                    className="btn ghost"
-                    onClick={() => onChange(addMonths(month, 1))}
-                    aria-label="Next month"
-                >
-                    ›
-                </button>
-            </div>
-        </div>
-    );
-}
-
-// A Monday-first month with each event on its day (T6 My calendar, and Browse's month view)
-function MonthGrid({ month, events, onOpen }) {
+// A Monday-first month with each event on its day (Browse and My calendar).
+// slide is "slide-next" or "slide-prev" after moving month, so the grid slides in
+function MonthGrid({ month, events, onOpen, slide = "fade" }) {
     const today = todayIso();
     const order = new Map(events.map((event, i) => [event.id, i])); // later chips pop in later
+    const cells = monthDays(month).map((day, i) => {
+        const kind = !day.inMonth ? " out" : i % 7 >= 5 ? " we" : "";
+        return (
+            <div key={day.iso} className={`cell${kind}${day.iso === today ? " today" : ""}`}>
+                <span className="n">{String(day.number).padStart(2, "0")}</span>
+                {events
+                    .filter((event) => event.date === day.iso)
+                    .map((event) => (
+                        <Chip
+                            key={event.id}
+                            event={event}
+                            onOpen={onOpen}
+                            delay={order.get(event.id) * 45}
+                        />
+                    ))}
+            </div>
+        );
+    });
     return (
-        <div className="cal-grid" key={month}>
-            {WEEKDAYS.map((name) => (
-                <div key={name} className="cal-head">
-                    {name}
-                </div>
-            ))}
-            {monthDays(month).map((day) => (
-                <div
-                    key={day.iso}
-                    className={`cal-day${day.inMonth ? "" : " out"}${day.iso === today ? " today" : ""}`}
-                >
-                    <span className="cal-number">{day.number}</span>
-                    {events
-                        .filter((event) => event.date === day.iso)
-                        .map((event) => (
-                            <Chip
-                                key={event.id}
-                                event={event}
-                                onOpen={onOpen}
-                                delay={order.get(event.id) * 40}
-                            />
-                        ))}
-                </div>
-            ))}
+        <div className={slide} key={month + slide}>
+            <div className="dow">
+                {WEEKDAYS.map((name) => (
+                    <div key={name}>
+                        <span className="l">{name}</span>
+                        <span className="s">{name.slice(0, 3)}</span>
+                    </div>
+                ))}
+            </div>
+            <div className="days">{cells}</div>
         </div>
     );
 }

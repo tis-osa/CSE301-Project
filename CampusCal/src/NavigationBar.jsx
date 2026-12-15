@@ -1,7 +1,6 @@
 import { useState } from "react";
 import "./NavigationBar.css";
 import site from "./site.json";
-import logo from "./assets/jeff.jpg";
 
 function MenuToggle({ isOpen, onToggle }) {
     return (
@@ -11,9 +10,7 @@ function MenuToggle({ isOpen, onToggle }) {
             aria-expanded={isOpen}
             aria-label="Toggle navigation menu"
         >
-            <span className="bar"></span>
-            <span className="bar"></span>
-            <span className="bar"></span>
+            Menu
         </button>
     );
 }
@@ -36,7 +33,10 @@ function NavLinks({ pages, current, onNavigate, lastLink, isOpen, badges }) {
                 </li>
             ))}
             <li>
-                <button className="nav-link" onClick={lastLink.onClick}>
+                <button
+                    className={lastLink.isCurrent ? "nav-link current" : "nav-link"}
+                    onClick={lastLink.onClick}
+                >
                     {lastLink.label}
                 </button>
             </li>
@@ -48,6 +48,7 @@ function Navigation({ user, current, onNavigate, onLogout, badges = {} }) {
     const [isOpen, setIsOpen] = useState(false);
     const visitorPages = [
         { id: "welcome", label: "Home" },
+        { id: "browse", label: "Browse events" },
         { id: "settings", label: "Settings" },
     ];
     const pages = user ? site[user.role] : visitorPages;
@@ -58,15 +59,13 @@ function Navigation({ user, current, onNavigate, onLogout, badges = {} }) {
 
     const lastLink = user
         ? { label: "Log out", onClick: onLogout }
-        : { label: "Log in", onClick: () => go("login") };
+        : { label: "Log in", onClick: () => go("login"), isCurrent: current === "login" };
 
     return (
         <nav className="navbar" role="navigation" aria-label="Main Navigation">
-            <div className="navbar-brand">
-                <a href="./">
-                    <img src={logo} alt="JeffQuant" className="navbar-logo" />
-                </a>
-            </div>
+            <a className="navbar-brand" href="./">
+                Jeff<b>Quant</b>
+            </a>
 
             <MenuToggle isOpen={isOpen} onToggle={() => setIsOpen(!isOpen)} />
             <NavLinks
