@@ -33,3 +33,20 @@ export function todayIso() {
 export function isFull(event) {
     return event.capacity !== null && event.confirmed >= event.capacity;
 }
+
+// Each category's colour, the same in light and dark mode (from the plain HTML design)
+export const CATEGORY_COLOUR = {
+    Academic: "#4f73a8",
+    Festival: "#8a5fa6",
+    Sports: "#5f8a1f",
+    Social: "#e8b92f",
+    Career: "#b8385a",
+    Workshop: "#2f9ea3",
+    Other: "#7b8088",
+};
+
+// Background and text colour for a category label or calendar chip. Social's yellow needs dark text
+export function categoryStyle(category) {
+    const background = CATEGORY_COLOUR[category] ?? CATEGORY_COLOUR.Other;
+    return { background, color: category === "Social" ? "#23272e" : "#fff" };
+}

@@ -5,6 +5,15 @@
     <link rel="icon" type="image/jpeg" href="/jeff.jpg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>JeffQuant</title>
+    <script>
+      // Apply the saved theme before the page draws, so dark mode never flashes white (see src/theme.js)
+      try {
+        var s = JSON.parse(localStorage.getItem("jeffquant-settings")) || {};
+        var dark = s.theme === "dark" || (s.theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        document.documentElement.dataset.motion = s.reduceMotion ? "reduced" : "full";
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

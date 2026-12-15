@@ -1,6 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
+import "./theme.js"; // follows the computer's light or dark mode while Settings says System
 
 import App from "./App.jsx";
 

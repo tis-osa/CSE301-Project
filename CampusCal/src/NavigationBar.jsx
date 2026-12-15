@@ -46,7 +46,11 @@ function NavLinks({ pages, current, onNavigate, lastLink, isOpen, badges }) {
 
 function Navigation({ user, current, onNavigate, onLogout, badges = {} }) {
     const [isOpen, setIsOpen] = useState(false);
-    const pages = user ? site[user.role] : [{ id: "welcome", label: "Home" }];
+    const visitorPages = [
+        { id: "welcome", label: "Home" },
+        { id: "settings", label: "Settings" },
+    ];
+    const pages = user ? site[user.role] : visitorPages;
     const go = (id) => {
         setIsOpen(false);
         onNavigate(id);
