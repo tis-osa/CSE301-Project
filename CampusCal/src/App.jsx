@@ -2,6 +2,7 @@ import "./App.css";
 import Footer from "./Footer.jsx";
 import { useAppState } from "./hooks/useAppState.js";
 import Navigation from "./NavigationBar.jsx";
+import Approvals from "./pages/Approvals.jsx";
 import Browse from "./pages/Browse.jsx";
 import EventDetails from "./pages/EventDetails.jsx";
 import EventForm from "./pages/EventForm.jsx";
@@ -32,6 +33,9 @@ function UserPage({ app }) {
     }
     if (page === "my-calendar") {
         return <MyCalendar onOpenEvent={app.openEvent} />;
+    }
+    if (page === "approvals") {
+        return <Approvals />;
     }
     if (page === "notifications") {
         return <Notifications onCount={app.setUnread} />;

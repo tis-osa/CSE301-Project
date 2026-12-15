@@ -46,4 +46,10 @@ export const api = {
     removeSaved: (id) => request("DELETE", `/events/${id}/save`),
     notifications: () => request("GET", "/notifications"),
     readNotifications: () => request("POST", "/notifications/read"),
+    // T5: publishing and admin approval (PB-01)
+    submitEvent: (id) => request("POST", `/events/${id}/submit`),
+    withdrawEvent: (id) => request("POST", `/events/${id}/withdraw`),
+    approvals: () => request("GET", "/approvals"),
+    approveEvent: (id) => request("POST", `/events/${id}/approve`),
+    rejectEvent: (id, comment) => request("POST", `/events/${id}/reject`, { comment }),
 };

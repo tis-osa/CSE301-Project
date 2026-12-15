@@ -77,7 +77,7 @@ function EventForm({ event, onDone }) {
                     </p>
                 )}
                 <button className="btn primary" disabled={form.isBusy}>
-                    {form.isBusy ? "Saving…" : event ? "Save changes" : "Publish event"}
+                    {form.isBusy ? "Saving…" : event ? "Save changes" : "Save draft"}
                 </button>
             </form>
         </section>
