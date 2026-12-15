@@ -11,6 +11,7 @@ import Login from "./pages/Login.jsx";
 import MyCalendar from "./pages/MyCalendar.jsx";
 import MyEvents from "./pages/MyEvents.jsx";
 import Notifications from "./pages/Notifications.jsx";
+import Reports from "./pages/Reports.jsx";
 import RoleHome from "./pages/RoleHome.jsx";
 
 // The pages a logged-in user can see. The server still checks the role on every request
@@ -34,6 +35,8 @@ function UserPage({ app }) {
     if (page === "my-calendar") {
         return <MyCalendar onOpenEvent={app.openEvent} />;
     }
+    if (page === "reports") {
+        return <Reports />;
     if (page === "approvals") {
         return <Approvals />;
     }
