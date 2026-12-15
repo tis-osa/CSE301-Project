@@ -1,7 +1,8 @@
 <?php
 declare(strict_types=1);
 
-// US-05 (T6): reminders and change or cancel notices, in-app and by email
+// US-05 (T6): reminders and change or cancel notices, in-app and by email.
+// T5: the organizer is told when the admin approves or rejects their event (FR-08)
 final class NotificationService {
     private const REMINDER_WINDOW = 24 * 60 * 60; // seconds before the start (AC1)
 
@@ -9,6 +10,7 @@ final class NotificationService {
         private NotificationRepository $notifications = new NotificationRepository(),
         private SavedEventRepository $saved = new SavedEventRepository(),
         private EventRepository $events = new EventRepository(),
+        private UserRepository $users = new UserRepository(),
     ) {}
 
     // AC1: one reminder per saved event that starts within 24 hours. Run by the cron job and,
@@ -62,6 +64,19 @@ final class NotificationService {
             'Event cancelled',
             $message,
         );
+    }
+
+    // T5, FR-08: approved, or rejected with the admin's reason
+    public function eventReviewed(array $event, ?string $comment): void {
+        $organizer = $this->users->findById((int) $event['organizerId']);
+        $message =
+            $comment === null
+                ? "{$event['title']} on " .
+                    self::day($event) .
+                    ' was approved and students can now see it.'
+                : "{$event['title']} was rejected. Reason: $comment. You can edit it and publish it again.";
+        $subject = $comment === null ? 'Event approved' : 'Event rejected';
+        $this->notify([$organizer], $event, $subject, $message);
     }
 
     public function listFor(array $user): array {
