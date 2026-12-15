@@ -1,14 +1,15 @@
 <?php
 declare(strict_types=1);
 
-// Data access for events and venues (T2 reads, T3 creates, edits and cancels, T4 clashes,
+// Data access for events and venues (T2 reads, T3 creates, edits and cancels, T4 clashes, T5 approvals,
 // T6 saved events)
 final class EventRepository {
     private const SELECT = 'SELECT e.id, e.title, e.description, e.category, e.event_date AS date,
         TIME_FORMAT(e.start_time, "%H:%i") AS startTime,
         TIME_FORMAT(e.end_time, "%H:%i") AS endTime,
         e.venue_id AS venueId, v.name AS venueName,
-        e.organizer_id AS organizerId, u.name AS organizerName, e.status
+        e.organizer_id AS organizerId, u.name AS organizerName, e.status,
+        e.rejection_comment AS rejectionComment
         FROM events e JOIN venues v ON v.id = e.venue_id JOIN users u ON u.id = e.organizer_id';
 
     // Open events from $from on that match the optional filters, in date order (US-02 AC1)
@@ -90,10 +91,19 @@ final class EventRepository {
             ->execute([...$this->values($e), $id]);
     }
 
-    public function setStatus(int $id, string $status): void {
+    // T5: $comment is the admin's reason for rejecting; any other change clears it
+    public function setStatus(int $id, string $status, ?string $comment = null): void {
         Database::pdo()
-            ->prepare('UPDATE events SET status = ? WHERE id = ?')
-            ->execute([$status, $id]);
+            ->prepare('UPDATE events SET status = ?, rejection_comment = ? WHERE id = ?')
+            ->execute([$status, $comment, $id]);
+    }
+
+    // T5: events waiting for the admin, soonest first
+    public function listPending(): array {
+        $sql =
+            self::SELECT .
+            " WHERE e.status = 'PENDING_APPROVAL' ORDER BY e.event_date, e.start_time";
+        return $this->fetchAll($sql, []);
     }
 
     // T3: venues for the event form
