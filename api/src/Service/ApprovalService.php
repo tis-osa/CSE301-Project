@@ -9,6 +9,7 @@ final class ApprovalService {
     public function __construct(
         private EventRepository $events = new EventRepository(),
         private NotificationService $notifier = new NotificationService(),
+        private EventService $eventService = new EventService(),
     ) {}
 
     // FR-07: a draft, or a rejected event after fixing it, goes to the admin
@@ -22,6 +23,8 @@ final class ApprovalService {
         if ($event['date'] < date('Y-m-d')) {
             throw new HttpException(409, 'Past events cannot be published');
         }
+        // T4: drafts don't hold a slot, so another event may have taken it since
+        $this->eventService->checkClash($event, $id);
         $this->events->setStatus($id, 'PENDING_APPROVAL');
         return $this->events->findById($id);
     }

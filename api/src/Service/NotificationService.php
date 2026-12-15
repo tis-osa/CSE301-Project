@@ -73,6 +73,8 @@ final class NotificationService {
             self::when($event) .
             ". You're confirmed and it's in your calendar.";
         $this->notify([$student], $event, 'You got a place', $message);
+    }
+
     // T5, FR-08: approved, or rejected with the admin's reason
     public function eventReviewed(array $event, ?string $comment): void {
         $organizer = $this->users->findById((int) $event['organizerId']);

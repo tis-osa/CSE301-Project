@@ -163,6 +163,26 @@ check(
     )[0] === 200,
 );
 
+echo "T4: the slot is checked again on publishing\n";
+[, $late] = call(
+    'other',
+    'POST',
+    '/events',
+    event(['title' => 'T5TEST Late Booking', 'date' => day(11)]),
+);
+[, $first] = call(
+    'organizer',
+    'POST',
+    '/events',
+    event(['title' => 'T5TEST First Booking', 'date' => day(11)]),
+);
+call('organizer', 'POST', "/events/{$first['id']}/submit");
+[$code, $r] = call('other', 'POST', "/events/{$late['id']}/submit");
+check(
+    'a draft whose slot was taken meanwhile cannot be published (409)',
+    $code === 409 && str_contains($r['error'], 'T5TEST First Booking'),
+);
+
 echo "Unknown events\n";
 check('unknown event -> 404', call('admin', 'POST', '/events/999999/approve')[0] === 404);
 

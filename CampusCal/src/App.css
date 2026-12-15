@@ -426,6 +426,8 @@ textarea {
     min-width: 2px;
     border-radius: 4px;
     background: var(--accent);
+}
+
 /* T5: the reason box when an admin rejects an event */
 .actions textarea {
     flex-basis: 100%;

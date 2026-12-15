@@ -36,14 +36,13 @@ function MyEvents({ onEdit }) {
             <div className="grid">
                 {(events || []).map((event) => (
                     <EventCard key={event.id} event={event}>
-                        <ManageButtons event={event} onEdit={onEdit} onCancelled={load} />
-                        {isFull(event) && <WaitlistPanel eventId={event.id} />}
                         <ManageButtons
                             event={event}
                             role="organizer"
                             onEdit={onEdit}
                             onChanged={load}
                         />
+                        {isFull(event) && <WaitlistPanel eventId={event.id} />}
                     </EventCard>
                 ))}
             </div>
