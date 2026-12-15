@@ -4,7 +4,6 @@ import { useAppState } from "./hooks/useAppState.js";
 import Navigation from "./NavigationBar.jsx";
 import Approvals from "./pages/Approvals.jsx";
 import Browse from "./pages/Browse.jsx";
-import EventDetails from "./pages/EventDetails.jsx";
 import EventForm from "./pages/EventForm.jsx";
 import Home from "./pages/Home.jsx";
 import Login from "./pages/Login.jsx";
@@ -17,15 +16,11 @@ import Settings from "./pages/Settings.jsx";
 
 // The pages a logged-in user can see. The server still checks the role on every request
 function UserPage({ app }) {
-    const { page, user, eventId, setPage } = app;
+    const { page, user, setPage } = app;
     // after saving an event, organizers go back to My events and admins to Browse
     const afterSave = () => setPage(user.role === "organizer" ? "my-events" : "browse");
     if (page === "browse") {
-        return <Browse onOpenEvent={app.openEvent} />;
-    }
-    if (page === "event") {
-        const back = () => setPage(app.backTo);
-        return <EventDetails eventId={eventId} user={user} onBack={back} onEdit={app.editEvent} />;
+        return <Browse user={user} onEdit={app.editEvent} />;
     }
     if (page === "my-events") {
         return <MyEvents onEdit={app.editEvent} />;
@@ -34,7 +29,7 @@ function UserPage({ app }) {
         return <EventForm event={app.editing} onDone={afterSave} />;
     }
     if (page === "my-calendar") {
-        return <MyCalendar onOpenEvent={app.openEvent} />;
+        return <MyCalendar user={user} onEdit={app.editEvent} />;
     }
     if (page === "reports") {
         return <Reports />;
@@ -48,7 +43,7 @@ function UserPage({ app }) {
     if (page === "notifications") {
         return <Notifications onCount={app.setUnread} />;
     }
-    return <RoleHome user={user} />;
+    return <RoleHome user={user} onBrowse={() => setPage("browse")} />;
 }
 
 // Visitors see the welcome or login page; logged-in users see their pages
@@ -56,7 +51,8 @@ function CurrentPage({ app }) {
     if (app.user) {
         return <UserPage app={app} />;
     }
-    if (app.page === "login") {
+    // events need a login, so a visitor who opens Browse events gets the login page
+    if (app.page === "login" || app.page === "browse") {
         return <Login onLogin={app.login} />;
     }
     if (app.page === "settings") {

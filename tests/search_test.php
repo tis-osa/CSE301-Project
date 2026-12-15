@@ -47,6 +47,17 @@ $ids = addEvents([
 echo "Login is required\n";
 [$code] = call('guest', 'GET', '/events');
 check('not logged in -> 401', $code === 401);
+[$code, $preview] = call('guest', 'GET', '/events/preview');
+check('visitors get a preview of at most 3 events', $code === 200 && count($preview) <= 3);
+$fields = ['title', 'date', 'startTime', 'endTime', 'category'];
+$keys = array_keys($preview[0] ?? []);
+sort($keys);
+sort($fields);
+check('the preview has no venue, description or id', $keys === $fields);
+check(
+    'the preview leaves out pending events',
+    !in_array('T2TEST Festival Pending', array_column($preview, 'title')),
+);
 login('student', 'student@jeffquant.test');
 
 echo "US-02 AC1: filter by date range and category, in date order\n";

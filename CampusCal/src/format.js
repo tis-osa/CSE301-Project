@@ -38,7 +38,7 @@ export function isFull(event) {
 export const CATEGORY_COLOUR = {
     Academic: "#4f73a8",
     Festival: "#8a5fa6",
-    Sports: "#5f8a1f",
+    Sports: "#93b93c",
     Social: "#e8b92f",
     Career: "#b8385a",
     Workshop: "#2f9ea3",

@@ -8,9 +8,7 @@ import { api } from "../api.js";
 export function useAppState() {
     const [user, setUser] = useState(undefined);
     const [page, setPage] = useState("welcome");
-    const [eventId, setEventId] = useState(null);
     const [editing, setEditing] = useState(null); // the event being edited, null = new event
-    const [backTo, setBackTo] = useState("browse"); // where "Back" on an event goes
     const [unread, setUnread] = useState(0);
     useEffect(() => {
         api.me()
@@ -34,11 +32,6 @@ export function useAppState() {
         setUser(null);
         setPage("welcome");
     };
-    const openEvent = (id) => {
-        setBackTo(page);
-        setEventId(id);
-        setPage("event");
-    };
     const editEvent = (event) => {
         setEditing(event);
         setPage("event-form");
@@ -47,14 +40,11 @@ export function useAppState() {
         user,
         page,
         setPage,
-        eventId,
         editing,
-        backTo,
         unread,
         setUnread,
         login,
         logout,
-        openEvent,
         editEvent,
     };
 }

@@ -64,6 +64,13 @@ final class EventService {
         return ['events' => $events, 'upcoming' => $upcoming];
     }
 
+    // Visitors see the next 3 open events with no venue, description or id. The rest needs a login
+    public function preview(): array {
+        $keep = array_flip(['title', 'date', 'startTime', 'endTime', 'category']);
+        $events = $this->events->upcomingOpen(date('Y-m-d'), self::SUGGESTION_COUNT);
+        return array_map(fn($event) => array_intersect_key($event, $keep), $events);
+    }
+
     // AC3: date, time, venue, description and status of one open event.
     // T6: "saved" tells the page to show Saved instead of the Save button (US-04 AC2)
     public function get(int $id, array $user): array {

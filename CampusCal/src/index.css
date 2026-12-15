@@ -1,115 +1,103 @@
+/* JeffQuant look, from the plain HTML/CSS/JS design.
+   Colours are variables, so dark mode only swaps the variables (see [data-theme="dark"]).
+   theme.js and index.html put data-theme and data-motion on <html>. */
 :root {
-    /* Colours from the plain HTML design. Dark mode only swaps these (see [data-theme="dark"]) */
-    --text: #4b5260;
-    --text-h: #23272e;
     --bg: #ffffff;
-    --surface: #fafbfc;
-    --border: #dcdfe4;
-    --code-bg: #f2f4f7;
-    --accent: #4f73a8;
-    --accent-bg: #eef3fa;
-    --accent-border: rgba(79, 115, 168, 0.45);
-    --hover: #f6f8fb;
+    --panel: #fafbfc;
+    --ink: #23272e;
+    --sub: #6b7280;
+    --line: #dcdfe4;
+    --brand: #4f73a8;
+    --brand-soft: #eef3fa;
     --today: #fbf6d0;
+    --weekend: #eef6fa;
+    --out: #eef0f3;
+    --hover: #f6f8fb;
+    --ok: #1f8a57;
+    --warn: #8a6100;
+    --bad: #c0392b;
     --shadow: 0 6px 14px rgba(35, 39, 46, 0.12);
     --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-
-    --sans: "Open Sans", system-ui, "Segoe UI", Roboto, sans-serif;
-    --heading: system-ui, "Segoe UI", Roboto, sans-serif;
-    --mono: ui-monospace, Consolas, monospace;
-
-    font: 18px/145% var(--sans);
-    letter-spacing: 0.18px;
     color-scheme: light;
-    color: var(--text);
-    background: var(--bg);
-    font-synthesis: none;
-    text-rendering: optimizeLegibility;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    transition:
-        background 0.3s,
-        color 0.3s;
-
-    @media (max-width: 1024px) {
-        font-size: 16px;
-    }
 }
 
-/* Settings: Dark, or System on a computer set to dark mode (theme.js sets data-theme) */
 [data-theme="dark"] {
-    --text: #b4bcc8;
-    --text-h: #e8ebf0;
     --bg: #16191f;
-    --surface: #1c2028;
-    --border: #2e3440;
-    --code-bg: #1f242c;
-    --accent: #6e95d1;
-    --accent-bg: #243047;
-    --accent-border: rgba(110, 149, 209, 0.5);
-    --hover: #222833;
+    --panel: #1c2028;
+    --ink: #e8ebf0;
+    --sub: #9aa3b0;
+    --line: #2e3440;
+    --brand: #6e95d1;
+    --brand-soft: #243047;
     --today: #3a3620;
+    --weekend: #1a2530;
+    --out: #12151a;
+    --hover: #222833;
+    --ok: #4ade80;
+    --warn: #fbbf24;
+    --bad: #f87171;
     --shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
     color-scheme: dark;
 }
 
+* {
+    box-sizing: border-box;
+    min-width: 0;
+}
+
 body {
     margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font:
+        15px/1.5 "Open Sans",
+        system-ui,
+        sans-serif;
+    transition:
+        background 0.3s,
+        color 0.3s;
 }
 
-#root {
-    width: 1126px;
-    max-width: 100%;
-    margin: 0 auto;
-    text-align: center;
-    border-inline: 1px solid var(--border);
-    min-height: 100svh;
-    display: flex;
-    flex-direction: column;
-    box-sizing: border-box;
+button,
+input,
+select,
+textarea {
+    font: inherit;
+    color: inherit;
 }
 
-h1,
-h2 {
-    font-family: var(--heading);
-    font-weight: 500;
-    color: var(--text-h);
+a {
+    color: var(--brand);
+}
+
+:focus-visible {
+    outline: 3px solid var(--brand);
+    outline-offset: 2px;
 }
 
 h1 {
-    font-size: 56px;
+    font-size: clamp(30px, 5vw, 44px);
     line-height: 1.1;
-    letter-spacing: -1.68px;
-    margin: 32px 0;
-    @media (max-width: 1024px) {
-        font-size: 36px;
-        margin: 20px 0;
-    }
-}
-h2 {
-    font-size: 24px;
-    line-height: 118%;
-    letter-spacing: -0.24px;
-    margin: 0 0 8px;
-    @media (max-width: 1024px) {
-        font-size: 20px;
-    }
-}
-p {
-    margin: 0;
+    margin: 0 0 12px;
 }
 
-code,
-.counter {
-    font-family: var(--mono);
-    display: inline-flex;
-    border-radius: 4px;
-    color: var(--text-h);
+h2 {
+    font-size: 22px;
+    line-height: 1.2;
+    margin: 0 0 12px;
+}
+
+h3 {
+    margin: 0 0 6px;
+}
+
+p {
+    margin: 0 0 8px;
 }
 
 code {
-    font-size: 15px;
-    line-height: 135%;
-    padding: 4px 8px;
-    background: var(--code-bg);
+    font-family: ui-monospace, Consolas, monospace;
+    background: var(--brand-soft);
+    border-radius: 4px;
+    padding: 1px 6px;
 }

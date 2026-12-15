@@ -63,8 +63,8 @@ function Login({ onLogin }) {
     const form = useLogin(onLogin);
     return (
         <section className="page narrow">
-            <form className="card form" onSubmit={form.submit}>
-                <h2>Log in</h2>
+            <form className="card form enter" onSubmit={form.submit}>
+                <h1 className="form-title">Log in</h1>
                 <LoginFields form={form} />
                 {form.error && (
                     <p className="error" role="alert">
