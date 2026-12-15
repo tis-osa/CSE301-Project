@@ -4,6 +4,8 @@ declare(strict_types=1);
 // US-02: search and view approved (OPEN) events. US-06 (T3): create, edit and cancel events.
 // T6: edits and cancellations notify the students who saved the event (US-05)
 // T7: an optional limit of places; raising it moves waiting students up (PB-02)
+// T4: an event cannot overlap another one in the same venue (US-07)
+// T5: new events start as drafts; once approved only an admin may change them (PB-01)
 final class EventService {
     public const CATEGORIES = [
         'Academic',
@@ -24,8 +26,14 @@ final class EventService {
         'venueId' => 'venue',
         'description' => 'description',
     ];
-    // New events are published straight away. T5 (admin approval) changes this to PENDING_APPROVAL
-    private const NEW_EVENT_STATUS = 'OPEN';
+    // T5: new events are drafts; ApprovalService sends them to the admin
+    private const NEW_EVENT_STATUS = 'DRAFT';
+    // T5: which statuses each role may edit or cancel, and why the organizer cannot otherwise
+    private const CHANGEABLE = ['organizer' => ['DRAFT', 'REJECTED'], 'admin' => ['OPEN']];
+    private const LOCKED = [
+        'PENDING_APPROVAL' => 'This event is waiting for approval. Withdraw it to make changes',
+        'OPEN' => 'Approved events can only be changed by an admin',
+    ];
 
     public function __construct(
         private EventRepository $events = new EventRepository(),
@@ -79,14 +87,18 @@ final class EventService {
 
     // US-06 AC1: a valid event is saved and shows up in search
     public function create(array $body, array $user): array {
-        $id = $this->events->create($this->validate($body), $user['id'], self::NEW_EVENT_STATUS);
+        $e = $this->validate($body);
+        $this->checkClash($e); // T4: US-07
+        $id = $this->events->create($e, $user['id'], self::NEW_EVENT_STATUS);
         return $this->events->findById($id);
     }
 
     // US-06 AC3: the change is saved, so every student sees it at once
     public function update(int $id, array $body, array $user): array {
         $old = $this->findChangeable($id, $user);
-        $this->events->update($id, $this->validate($body));
+        $e = $this->validate($body);
+        $this->checkClash($e, $id); // T4: the event never clashes with itself
+        $this->events->update($id, $e);
         $new = $this->events->findById($id);
         $this->notifier->eventChanged($old, $new); // T6: US-05 AC2
         $this->waitlist->fillPlaces($id); // T7: more places, so waiting students move up
@@ -102,7 +114,22 @@ final class EventService {
         return $event;
     }
 
+    // T4, US-07 AC1: denies a slot that overlaps an open or pending event in the same venue and
+    // names that event. AC2: no clash, nothing happens. Public so T5 can check again on publish
+    public function checkClash(array $e, int $ignoreId = 0): void {
+        $clash = $this->events->findClash($e, $ignoreId);
+        if ($clash) {
+            $message =
+                "This clashes with \"{$clash['title']}\" in {$clash['venueName']} on " .
+                "{$clash['date']}, {$clash['startTime']}-{$clash['endTime']}. " .
+                'Please choose another time or venue.';
+            throw new HttpException(409, $message, ['clash' => $clash]);
+        }
+    }
+
     // Only the event's organizer or an admin may change it, and only while it is upcoming
+    // The organizer changes their own drafts and rejected events; an admin changes approved ones.
+    // Either way only while the event is upcoming
     private function findChangeable(int $id, array $user): array {
         $event = $this->events->findById($id) ?? throw new HttpException(404, 'Event not found');
         if ($user['role'] !== 'admin' && (int) $event['organizerId'] !== $user['id']) {
@@ -111,8 +138,12 @@ final class EventService {
         if ($event['date'] < date('Y-m-d')) {
             throw new HttpException(409, 'Past events cannot be edited'); // FR-16
         }
-        if (in_array($event['status'], ['CANCELLED', 'REJECTED', 'ARCHIVED'], true)) {
-            throw new HttpException(409, 'This event can no longer be changed');
+        if (!in_array($event['status'], self::CHANGEABLE[$user['role']], true)) {
+            $reason =
+                $user['role'] === 'admin'
+                    ? 'Admins can only change approved events'
+                    : self::LOCKED[$event['status']] ?? 'This event can no longer be changed';
+            throw new HttpException(409, $reason);
         }
         return $event;
     }

@@ -1,6 +1,7 @@
 // Names for the event statuses (the same values as the state diagram in the report)
 export const STATUS_LABEL = {
-    PENDING_APPROVAL: "Pending approval",
+    DRAFT: "Draft",
+    PENDING_APPROVAL: "Waiting for approval",
     OPEN: "Open",
     REJECTED: "Rejected",
     CANCELLED: "Cancelled",

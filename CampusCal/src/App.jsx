@@ -2,6 +2,7 @@ import "./App.css";
 import Footer from "./Footer.jsx";
 import { useAppState } from "./hooks/useAppState.js";
 import Navigation from "./NavigationBar.jsx";
+import Approvals from "./pages/Approvals.jsx";
 import Browse from "./pages/Browse.jsx";
 import EventDetails from "./pages/EventDetails.jsx";
 import EventForm from "./pages/EventForm.jsx";
@@ -10,6 +11,7 @@ import Login from "./pages/Login.jsx";
 import MyCalendar from "./pages/MyCalendar.jsx";
 import MyEvents from "./pages/MyEvents.jsx";
 import Notifications from "./pages/Notifications.jsx";
+import Reports from "./pages/Reports.jsx";
 import RoleHome from "./pages/RoleHome.jsx";
 
 // The pages a logged-in user can see. The server still checks the role on every request
@@ -32,6 +34,11 @@ function UserPage({ app }) {
     }
     if (page === "my-calendar") {
         return <MyCalendar onOpenEvent={app.openEvent} />;
+    }
+    if (page === "reports") {
+        return <Reports />;
+    if (page === "approvals") {
+        return <Approvals />;
     }
     if (page === "notifications") {
         return <Notifications onCount={app.setUnread} />;

@@ -5,7 +5,8 @@ import ManageButtons from "../components/ManageButtons.jsx";
 import WaitlistPanel from "../components/WaitlistPanel.jsx";
 import { isFull } from "../format.js";
 
-// US-06: the organizer's own events, any status, with Create, Edit and Cancel
+// US-06: the organizer's own events, any status, with Create, Edit and Cancel.
+// T5: drafts are published from here and wait for the admin
 function MyEvents({ onEdit }) {
     const [events, setEvents] = useState(null);
     const [error, setError] = useState("");
@@ -37,6 +38,12 @@ function MyEvents({ onEdit }) {
                     <EventCard key={event.id} event={event}>
                         <ManageButtons event={event} onEdit={onEdit} onCancelled={load} />
                         {isFull(event) && <WaitlistPanel eventId={event.id} />}
+                        <ManageButtons
+                            event={event}
+                            role="organizer"
+                            onEdit={onEdit}
+                            onChanged={load}
+                        />
                     </EventCard>
                 ))}
             </div>

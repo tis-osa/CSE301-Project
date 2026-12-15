@@ -32,6 +32,8 @@ try {
     (new EventController(new EventService()))->register($router);
     (new CalendarController())->register($router);
     (new WaitlistController())->register($router);
+    (new ReportController())->register($router);
+    (new ApprovalController())->register($router);
     respond($router->dispatch($_SERVER['REQUEST_METHOD'], Request::path()));
 } catch (HttpException $e) {
     respond(['error' => $e->getMessage()] + $e->extra, $e->status);

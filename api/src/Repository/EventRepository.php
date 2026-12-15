@@ -1,8 +1,7 @@
 <?php
 declare(strict_types=1);
 
-// Data access for events and venues (T2 reads, T3 creates, edits and cancels, T6 saved events,
-// T7 places)
+// Data access for events and venues (T2 reads, T3 creates, edits and cancels, T4 clashes, T5 approvals, T6 saved events, T7 places)
 final class EventRepository {
     // T7: capacity (NULL = no limit) and confirmed, how many students have a place
     private const COLUMNS = 'e.id, e.title, e.description, e.category, e.event_date AS date,
@@ -15,6 +14,9 @@ final class EventRepository {
     private const FROM = ' FROM events e JOIN venues v ON v.id = e.venue_id
         JOIN users u ON u.id = e.organizer_id';
     private const SELECT = 'SELECT ' . self::COLUMNS . self::FROM;
+        e.organizer_id AS organizerId, u.name AS organizerName, e.status,
+        e.rejection_comment AS rejectionComment
+        FROM events e JOIN venues v ON v.id = e.venue_id JOIN users u ON u.id = e.organizer_id';
 
     // Open events from $from on that match the optional filters, in date order (US-02 AC1)
     public function searchOpen(
@@ -100,10 +102,19 @@ final class EventRepository {
             ->execute([...$this->values($e), $id]);
     }
 
-    public function setStatus(int $id, string $status): void {
+    // T5: $comment is the admin's reason for rejecting; any other change clears it
+    public function setStatus(int $id, string $status, ?string $comment = null): void {
         Database::pdo()
-            ->prepare('UPDATE events SET status = ? WHERE id = ?')
-            ->execute([$status, $id]);
+            ->prepare('UPDATE events SET status = ?, rejection_comment = ? WHERE id = ?')
+            ->execute([$status, $comment, $id]);
+    }
+
+    // T5: events waiting for the admin, soonest first
+    public function listPending(): array {
+        $sql =
+            self::SELECT .
+            " WHERE e.status = 'PENDING_APPROVAL' ORDER BY e.event_date, e.start_time";
+        return $this->fetchAll($sql, []);
     }
 
     // T3: venues for the event form
@@ -113,6 +124,18 @@ final class EventRepository {
 
     public function venueExists(int $id): bool {
         return (bool) $this->fetchAll('SELECT id FROM venues WHERE id = ?', [$id]);
+    }
+
+    // T4: an open or pending event in the same venue whose time overlaps, or null.
+    // Two slots overlap when each starts before the other ends, so 14:00-16:00 and 16:00-17:00 do not
+    public function findClash(array $e, int $ignoreId): ?array {
+        $sql =
+            self::SELECT .
+            " WHERE e.venue_id = ? AND e.event_date = ? AND e.id <> ?
+            AND e.status IN ('OPEN', 'PENDING_APPROVAL') AND e.start_time < ? AND e.end_time > ?
+            LIMIT 1";
+        $args = [$e['venueId'], $e['date'], $ignoreId, $e['endTime'], $e['startTime']];
+        return $this->fetchAll($sql, $args)[0] ?? null;
     }
 
     private function values(array $e): array {

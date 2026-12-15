@@ -8,10 +8,13 @@
     "organizer": [
         { "id": "home", "label": "My start page" },
         { "id": "browse", "label": "Browse events" },
-        { "id": "my-events", "label": "My events" }
+        { "id": "my-events", "label": "My events" },
+        { "id": "reports", "label": "Reports" }
+        { "id": "notifications", "label": "Notifications" }
     ],
     "admin": [
         { "id": "home", "label": "My start page" },
-        { "id": "browse", "label": "Browse events" }
+        { "id": "browse", "label": "Browse events" },
+        { "id": "approvals", "label": "Approvals" }
     ]
 }

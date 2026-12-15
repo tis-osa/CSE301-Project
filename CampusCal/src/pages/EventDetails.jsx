@@ -59,7 +59,7 @@ function EventDetails({ eventId, user, onBack, onEdit }) {
             {event && <EventInfo event={event} />}
             {event && user.role === "student" && <SaveButton event={event} />}
             {event && (user.role === "admin" || Number(event.organizerId) === user.id) && (
-                <ManageButtons event={event} onEdit={onEdit} onCancelled={onBack} />
+                <ManageButtons event={event} role={user.role} onEdit={onEdit} onChanged={onBack} />
             )}
         </section>
     );

@@ -58,6 +58,7 @@ function calendarIds(string $who): array {
 login('student', 'student@jeffquant.test');
 login('other', 'other.student@jeffquant.test');
 login('organizer', 'organizer@jeffquant.test');
+login('admin', 'admin@jeffquant.test'); // T5: only an admin changes approved events
 $later = addEvent('T6TEST Film Night', 5 * 24);
 $soon = addEvent('T6TEST Coffee Morning', 2);
 
@@ -132,14 +133,14 @@ check(
 );
 check('the other student has it', count(messages('other', $soon)) === 1);
 
-echo "US-05 AC2: a time or venue change notifies everyone who saved it, with old and new details\n";
+echo "US-05 AC2: a time or venue change (by the admin, T5) notifies everyone who saved it\n";
 [, $event] = call('organizer', 'GET', "/events/$later");
 $edit = array_intersect_key(
     $event,
     array_flip(['title', 'description', 'category', 'date', 'startTime', 'endTime', 'venueId']),
 );
 $oldStart = $event['startTime'];
-call('organizer', 'PUT', "/events/$later", ['startTime' => '06:00', 'endTime' => '07:00'] + $edit);
+call('admin', 'PUT', "/events/$later", ['startTime' => '06:00', 'endTime' => '07:00'] + $edit);
 $changed = messages('student', $later);
 check('the student who saved it is told', count($changed) === 1);
 check(
@@ -158,7 +159,7 @@ call(
 check('changing only the description sends nothing', count(messages('student', $later)) === 1);
 
 echo "US-05 AC3: a cancelled event is marked Cancelled and students are told\n";
-call('organizer', 'POST', "/events/$later/cancel");
+call('admin', 'POST', "/events/$later/cancel");
 $cancelled = messages('student', $later);
 check(
     'the student is told it is cancelled',
