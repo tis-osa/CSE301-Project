@@ -171,6 +171,7 @@ select {
 
 .tag,
 .pill {
+    white-space: nowrap;
     border-radius: 999px;
     padding: 2px 10px;
     font-size: 13px;
@@ -414,4 +415,8 @@ textarea {
     min-width: 2px;
     border-radius: 4px;
     background: var(--accent);
+/* T5: the reason box when an admin rejects an event */
+.actions textarea {
+    flex-basis: 100%;
+    min-height: 70px;
 }

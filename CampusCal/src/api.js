@@ -48,4 +48,10 @@ export const api = {
     readNotifications: () => request("POST", "/notifications/read"),
     // T8: how many students saved the organizer's events (US-08)
     interestReport: () => request("GET", "/reports/interest"),
+    // T5: publishing and admin approval (PB-01)
+    submitEvent: (id) => request("POST", `/events/${id}/submit`),
+    withdrawEvent: (id) => request("POST", `/events/${id}/withdraw`),
+    approvals: () => request("GET", "/approvals"),
+    approveEvent: (id) => request("POST", `/events/${id}/approve`),
+    rejectEvent: (id, comment) => request("POST", `/events/${id}/reject`, { comment }),
 };
