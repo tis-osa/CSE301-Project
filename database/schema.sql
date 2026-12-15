@@ -23,11 +23,10 @@ CREATE TABLE IF NOT EXISTS events (
     end_time TIME NOT NULL,
     venue_id INT NOT NULL,
     organizer_id INT NOT NULL,
-    status ENUM('PENDING_APPROVAL', 'OPEN', 'REJECTED', 'CANCELLED', 'ARCHIVED') NOT NULL DEFAULT 'PENDING_APPROVAL',
-    capacity INT NULL, -- T7: how many students can STA (save) it, NULL = no limit
     -- T5: DRAFT until the organizer publishes it, PENDING_APPROVAL until the admin decides
     status ENUM('DRAFT', 'PENDING_APPROVAL', 'OPEN', 'REJECTED', 'CANCELLED', 'ARCHIVED') NOT NULL DEFAULT 'DRAFT',
     rejection_comment VARCHAR(500) NULL,
+    capacity INT NULL, -- T7: how many students can STA (save) it, NULL = no limit
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (venue_id) REFERENCES venues(id),
     FOREIGN KEY (organizer_id) REFERENCES users(id),
