@@ -1,0 +1,80 @@
+# Template D: defect report. One defect per issue. The pull request that fixes it says
+# "Fixes #<issue number>", which closes the issue and sets its status to fixed.
+name: Bug report (Template D)
+description: Record a defect found while testing, reviewing or using the app
+title: "BUG-XX: "
+labels: ["bug"]
+body:
+    - type: markdown
+      attributes:
+          value: |
+              One defect per issue. Status is the issue itself: **open** until the pull request that says `Fixes #<this issue>` is merged, then **closed (fixed)**.
+    - type: input
+      id: found-by
+      attributes:
+          label: Found by (test, level)
+          description: The test case or check that found it, and its level (unit, integration, system, code review)
+          placeholder: "e.g. BB-01, system"
+      validations:
+          required: true
+    - type: input
+      id: user-story
+      attributes:
+          label: User story
+          placeholder: "e.g. US-02 Browse and search events"
+      validations:
+          required: true
+    - type: input
+      id: version
+      attributes:
+          label: Version (commit)
+          description: The commit where you saw it, e.g. the first 7 characters from git log
+          placeholder: "e.g. b7aaf8d"
+      validations:
+          required: true
+    - type: textarea
+      id: steps
+      attributes:
+          label: Steps to reproduce
+          placeholder: |
+              1. Log in as organizer@jeffquant.test
+              2. Open My events
+              3. ...
+      validations:
+          required: true
+    - type: textarea
+      id: expected
+      attributes:
+          label: Expected result
+      validations:
+          required: true
+    - type: textarea
+      id: actual
+      attributes:
+          label: Actual result
+          description: What happened instead. Paste error messages or add a screenshot.
+      validations:
+          required: true
+    - type: dropdown
+      id: severity
+      attributes:
+          label: Severity
+          description: How bad it is for users
+          options:
+              - Critical (the app or a main feature doesn't work at all)
+              - Major (a feature gives wrong results)
+              - Minor (works, but with a problem or workaround)
+              - Cosmetic (looks wrong only)
+      validations:
+          required: true
+    - type: dropdown
+      id: priority
+      attributes:
+          label: Priority
+          description: How soon it should be fixed
+          options:
+              - High (fix before the next merge or demo)
+              - Medium (fix this sprint)
+              - Low (when there is time)
+      validations:
+          required: true
