@@ -1,6 +1,7 @@
 <?php
 /**
- * T3 integration tests: US-06 create, edit and cancel events.
+ * T3 integration tests: US-06 create, edit and cancel events. Updated in T5: new events are
+ * drafts, and once approved only an admin can edit or cancel them.
  * Uses its own events (titles start with "T3TEST") and a second organizer account.
  */
 require __DIR__ . '/helpers.php';
@@ -34,6 +35,12 @@ function countTestEvents(): int {
         ->fetchColumn();
 }
 
+// T5: the organizer publishes the event and the admin approves it, so students can see it
+function publishAndApprove(int $id): void {
+    call('organizer', 'POST', "/events/$id/submit");
+    call('admin', 'POST', "/events/$id/approve");
+}
+
 function searchTitles(string $keyword): array {
     [, $r] = call('student', 'GET', '/events?q=' . urlencode($keyword));
     return array_column($r['events'] ?? [], 'title');
@@ -58,11 +65,16 @@ check(
     $code === 200 && isset($venues[0]['id'], $venues[0]['name']),
 );
 
-echo "US-06 AC1: a complete event is published and appears in search\n";
+echo "US-06 AC1: a complete event is saved, and appears in search once approved (T5)\n";
 [$code, $created] = call('organizer', 'POST', '/events', event());
 $id = (int) ($created['id'] ?? 0);
-check('event is created (200) with status OPEN', $code === 200 && $created['status'] === 'OPEN');
-check('it appears in the student search', searchTitles('T3TEST Quiz') === ['T3TEST Quiz Night']);
+check('event is created (200) as a DRAFT', $code === 200 && $created['status'] === 'DRAFT');
+check('a draft is not in the student search', searchTitles('T3TEST Quiz') === []);
+publishAndApprove($id);
+check(
+    'once published and approved it appears in search',
+    searchTitles('T3TEST Quiz') === ['T3TEST Quiz Night'],
+);
 [, $mine] = call('organizer', 'GET', '/my-events');
 check(
     'it is listed under My events',
@@ -95,55 +107,78 @@ foreach ($bad as $name => $changes) {
     check("$name -> 422", call('organizer', 'POST', '/events', event($changes))[0] === 422);
 }
 
-echo "US-06 AC3: edits show to students straight away\n";
+echo "US-06 AC3: the organizer edits drafts; after approval only an admin edits (T5)\n";
+[, $draft] = call(
+    'organizer',
+    'POST',
+    '/events',
+    event(['title' => 'T3TEST Draft Talk', 'startTime' => '10:00', 'endTime' => '11:00']),
+);
+$draftId = (int) $draft['id'];
+$draftEdit = event(['title' => 'T3TEST Draft Talk', 'startTime' => '10:30', 'endTime' => '11:30']);
+[$code, $r] = call('organizer', 'PUT', "/events/$draftId", $draftEdit);
+check('organizer edits own draft (200)', $code === 200 && $r['startTime'] === '10:30');
+check(
+    'another organizer cannot edit it (403)',
+    call('other', 'PUT', "/events/$draftId", $draftEdit)[0] === 403,
+);
+check(
+    'student cannot edit it (403)',
+    call('student', 'PUT', "/events/$draftId", $draftEdit)[0] === 403,
+);
+check(
+    'edit with a missing field -> 422',
+    call('organizer', 'PUT', "/events/$draftId", event(['date' => '']))[0] === 422,
+);
+check(
+    'editing an unknown event -> 404',
+    call('organizer', 'PUT', '/events/999999', event())[0] === 404,
+);
 $edit = event([
     'title' => 'T3TEST Quiz Night (moved)',
     'startTime' => '19:00',
     'endTime' => '21:00',
 ]);
 [$code, $r] = call('organizer', 'PUT', "/events/$id", $edit);
-check('organizer edits own event (200)', $code === 200 && $r['startTime'] === '19:00');
+check(
+    'organizer cannot edit an approved event (409)',
+    $code === 409 && $r['error'] === 'Approved events can only be changed by an admin',
+);
+[$code, $r] = call('admin', 'PUT', "/events/$id", $edit);
+check('admin edits the approved event (200)', $code === 200 && $r['startTime'] === '19:00');
 [, $seen] = call('student', 'GET', "/events/$id");
 check(
-    'student sees the new title and time',
-    $seen['title'] === $edit['title'] && $seen['startTime'] === '19:00',
-);
-check(
-    'another organizer cannot edit it (403)',
-    call('other', 'PUT', "/events/$id", event())[0] === 403,
-);
-check('student cannot edit it (403)', call('student', 'PUT', "/events/$id", event())[0] === 403);
-[$code, $r] = call('admin', 'PUT', "/events/$id", $edit + ['description' => 'Checked by admin.']);
-check('admin can edit any event (200)', $code === 200);
-check(
-    'edit with a missing field -> 422',
-    call('organizer', 'PUT', "/events/$id", event(['date' => '']))[0] === 422,
-);
-check(
-    'editing an unknown event -> 404',
-    call('organizer', 'PUT', '/events/999999', event())[0] === 404,
+    'student sees the new title and time straight away',
+    ($seen['title'] ?? '') === $edit['title'] && ($seen['startTime'] ?? '') === '19:00',
 );
 
-echo "US-06 AC3: cancelling removes the event for students\n";
+echo "US-06 AC3: cancelling\n";
 check(
-    'another organizer cannot cancel it (403)',
-    call('other', 'POST', "/events/$id/cancel")[0] === 403,
+    'another organizer cannot cancel a draft (403)',
+    call('other', 'POST', "/events/$draftId/cancel")[0] === 403,
 );
-[$code, $r] = call('organizer', 'POST', "/events/$id/cancel");
-check('organizer cancels own event', $code === 200 && $r['status'] === 'CANCELLED');
-check('it is gone from the student search', searchTitles('T3TEST Quiz') === []);
-check('students can no longer open it (404)', call('student', 'GET', "/events/$id")[0] === 404);
+check(
+    'an admin cannot cancel a draft (409)',
+    call('admin', 'POST', "/events/$draftId/cancel")[0] === 409,
+);
+[$code, $r] = call('organizer', 'POST', "/events/$draftId/cancel");
+check('organizer cancels own draft', $code === 200 && $r['status'] === 'CANCELLED');
 [, $mine] = call('organizer', 'GET', '/my-events');
 $statuses = array_column($mine, 'status', 'id');
-check('My events still shows it as CANCELLED', ($statuses[$id] ?? '') === 'CANCELLED');
+check('My events still shows it as CANCELLED', ($statuses[$draftId] ?? '') === 'CANCELLED');
 check(
     'a cancelled event cannot be edited (409)',
-    call('organizer', 'PUT', "/events/$id", event())[0] === 409,
+    call('organizer', 'PUT', "/events/$draftId", event())[0] === 409,
 );
-check('or cancelled twice (409)', call('organizer', 'POST', "/events/$id/cancel")[0] === 409);
-[, $other] = call('other', 'POST', '/events', event(['title' => 'T3TEST Other Talk']));
-[$code] = call('admin', 'POST', "/events/{$other['id']}/cancel");
-check("admin can cancel another organizer's event", $code === 200);
+check('or cancelled twice (409)', call('organizer', 'POST', "/events/$draftId/cancel")[0] === 409);
+check(
+    'organizer cannot cancel an approved event (409)',
+    call('organizer', 'POST', "/events/$id/cancel")[0] === 409,
+);
+[$code, $r] = call('admin', 'POST', "/events/$id/cancel");
+check('admin cancels the approved event', $code === 200 && $r['status'] === 'CANCELLED');
+check('it is gone from the student search', searchTitles('T3TEST Quiz') === []);
+check('students can no longer open it (404)', call('student', 'GET', "/events/$id")[0] === 404);
 
 echo "FR-16: past events cannot be changed\n";
 $organizerId = db()
@@ -162,9 +197,10 @@ check(
     $code === 409 && $r['error'] === 'Past events cannot be edited',
 );
 check(
-    'cancelling a past event -> 409',
-    call('organizer', 'POST', "/events/$pastId/cancel")[0] === 409,
+    'an admin cannot cancel a past event either (409)',
+    call('admin', 'POST', "/events/$pastId/cancel")[0] === 409,
 );
 
+db()->exec("DELETE FROM notifications WHERE message LIKE '%T3TEST%'"); // T5 approval notices
 db()->exec("DELETE FROM events WHERE title LIKE 'T3TEST%'");
 finish();
