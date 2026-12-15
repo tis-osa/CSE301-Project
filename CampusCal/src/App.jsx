@@ -37,6 +37,7 @@ function UserPage({ app }) {
     }
     if (page === "reports") {
         return <Reports />;
+    }
     if (page === "approvals") {
         return <Approvals />;
     }
