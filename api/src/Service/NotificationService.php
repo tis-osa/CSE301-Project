@@ -64,6 +64,15 @@ final class NotificationService {
         );
     }
 
+    // T7, FR-15: the first student on the waitlist got a place (PB-02: also by email)
+    public function placeOpened(array $event, array $student): void {
+        $message =
+            "Good news: a place opened at {$event['title']}, " .
+            self::when($event) .
+            ". You're confirmed and it's in your calendar.";
+        $this->notify([$student], $event, 'You got a place', $message);
+    }
+
     public function listFor(array $user): array {
         return [
             'unread' => $this->notifications->unreadCount($user['id']),
