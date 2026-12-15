@@ -46,6 +46,8 @@ export const api = {
     removeSaved: (id) => request("DELETE", `/events/${id}/save`),
     notifications: () => request("GET", "/notifications"),
     readNotifications: () => request("POST", "/notifications/read"),
+    // T7: Manage waitlist (PB-02)
+    eventWaitlist: (id) => request("GET", `/events/${id}/waitlist`),
     // T8: how many students saved the organizer's events (US-08)
     interestReport: () => request("GET", "/reports/interest"),
     // T5: publishing and admin approval (PB-01)

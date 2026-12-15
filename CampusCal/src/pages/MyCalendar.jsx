@@ -8,7 +8,8 @@ const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 // One saved event in a day. Cancelled ones are crossed out and cannot be opened (US-05 AC3)
 function Chip({ event, onOpen }) {
     const isOpen = event.status === "OPEN";
-    const label = `${event.startTime} ${event.title}${isOpen ? "" : " (Cancelled)"}`;
+    const waiting = event.savedStatus === "WAITLIST" ? " (Waitlist)" : ""; // T7
+    const label = `${event.startTime} ${event.title}${isOpen ? waiting : " (Cancelled)"}`;
     return (
         <button
             className={"cal-chip " + event.status}

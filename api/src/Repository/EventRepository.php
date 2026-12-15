@@ -1,13 +1,19 @@
 <?php
 declare(strict_types=1);
 
-// Data access for events and venues (T2 reads, T3 creates, edits and cancels, T4 clashes, T5 approvals,
-// T6 saved events)
+// Data access for events and venues (T2 reads, T3 creates, edits and cancels, T4 clashes, T5 approvals, T6 saved events, T7 places)
 final class EventRepository {
-    private const SELECT = 'SELECT e.id, e.title, e.description, e.category, e.event_date AS date,
+    // T7: capacity (NULL = no limit) and confirmed, how many students have a place
+    private const COLUMNS = 'e.id, e.title, e.description, e.category, e.event_date AS date,
         TIME_FORMAT(e.start_time, "%H:%i") AS startTime,
         TIME_FORMAT(e.end_time, "%H:%i") AS endTime,
         e.venue_id AS venueId, v.name AS venueName,
+        e.organizer_id AS organizerId, u.name AS organizerName, e.status, e.capacity,
+        (SELECT COUNT(*) FROM saved_events c
+            WHERE c.event_id = e.id AND c.status = "CONFIRMED") AS confirmed';
+    private const FROM = ' FROM events e JOIN venues v ON v.id = e.venue_id
+        JOIN users u ON u.id = e.organizer_id';
+    private const SELECT = 'SELECT ' . self::COLUMNS . self::FROM;
         e.organizer_id AS organizerId, u.name AS organizerName, e.status,
         e.rejection_comment AS rejectionComment
         FROM events e JOIN venues v ON v.id = e.venue_id JOIN users u ON u.id = e.organizer_id';
@@ -64,10 +70,14 @@ final class EventRepository {
         return $this->fetchAll($sql, [$organizerId]);
     }
 
-    // T6: the events one student saved, any status, soonest first ("My calendar")
+    // T6: the events one student saved, any status, soonest first ("My calendar").
+    // T7: savedStatus says whether they have a place or are on the waitlist
     public function listSavedBy(int $userId): array {
         $sql =
-            self::SELECT .
+            'SELECT ' .
+            self::COLUMNS .
+            ', s.status AS savedStatus' .
+            self::FROM .
             ' JOIN saved_events s ON s.event_id = e.id
             WHERE s.user_id = ? ORDER BY e.event_date, e.start_time';
         return $this->fetchAll($sql, [$userId]);
@@ -76,7 +86,8 @@ final class EventRepository {
     // T3: saves a new event and returns its id. $e comes from EventService::validate
     public function create(array $e, int $organizerId, string $status): int {
         $sql = 'INSERT INTO events (title, description, category, event_date, start_time,
-            end_time, venue_id, organizer_id, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)';
+            end_time, venue_id, capacity, organizer_id, status)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
         Database::pdo()
             ->prepare($sql)
             ->execute([...$this->values($e), $organizerId, $status]);
@@ -85,7 +96,7 @@ final class EventRepository {
 
     public function update(int $id, array $e): void {
         $sql = 'UPDATE events SET title = ?, description = ?, category = ?, event_date = ?,
-            start_time = ?, end_time = ?, venue_id = ? WHERE id = ?';
+            start_time = ?, end_time = ?, venue_id = ?, capacity = ? WHERE id = ?';
         Database::pdo()
             ->prepare($sql)
             ->execute([...$this->values($e), $id]);
@@ -136,6 +147,7 @@ final class EventRepository {
             $e['startTime'],
             $e['endTime'],
             $e['venueId'],
+            $e['capacity'],
         ];
     }
 

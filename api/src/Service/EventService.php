@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 // US-02: search and view approved (OPEN) events. US-06 (T3): create, edit and cancel events.
 // T6: edits and cancellations notify the students who saved the event (US-05)
+// T7: an optional limit of places; raising it moves waiting students up (PB-02)
 // T4: an event cannot overlap another one in the same venue (US-07)
 // T5: new events start as drafts; once approved only an admin may change them (PB-01)
 final class EventService {
@@ -38,6 +39,7 @@ final class EventService {
         private EventRepository $events = new EventRepository(),
         private SavedEventRepository $saved = new SavedEventRepository(),
         private NotificationService $notifier = new NotificationService(),
+        private WaitlistService $waitlist = new WaitlistService(),
     ) {}
 
     /**
@@ -66,7 +68,12 @@ final class EventService {
     // T6: "saved" tells the page to show Saved instead of the Save button (US-04 AC2)
     public function get(int $id, array $user): array {
         $event = $this->events->findOpen($id) ?? throw new HttpException(404, 'Event not found');
-        return $event + ['saved' => $this->saved->isSaved($user['id'], $id)];
+        $status = $this->saved->statusOf($user['id'], $id); // T7: CONFIRMED, WAITLIST or null
+        return $event + [
+            'saved' => $status !== null,
+            'savedStatus' => $status,
+            'waitlistPosition' => $this->waitlist->position($user['id'], $id),
+        ];
     }
 
     public function venues(): array {
@@ -94,7 +101,8 @@ final class EventService {
         $this->events->update($id, $e);
         $new = $this->events->findById($id);
         $this->notifier->eventChanged($old, $new); // T6: US-05 AC2
-        return $new;
+        $this->waitlist->fillPlaces($id); // T7: more places, so waiting students move up
+        return $this->events->findById($id);
     }
 
     // US-06 AC3: a cancelled event disappears from search (only OPEN events are listed)
@@ -149,9 +157,25 @@ final class EventService {
             throw new HttpException(422, 'Unknown venue');
         }
         $e['category'] = $this->category($body) ?? 'Other';
+        $e['capacity'] = $this->capacity($body);
         $e['title'] = mb_substr($e['title'], 0, 150);
         $e['description'] = mb_substr($e['description'], 0, 2000);
         return $e;
+    }
+
+    // T7: how many students can STA. Empty means no limit
+    private function capacity(array $body): ?int {
+        $places = trim((string) ($body['capacity'] ?? ''));
+        if ($places === '') {
+            return null;
+        }
+        if (!ctype_digit($places) || (int) $places < 1 || (int) $places > 100000) {
+            throw new HttpException(
+                422,
+                'Places must be a whole number from 1, or empty for no limit',
+            );
+        }
+        return (int) $places;
     }
 
     // Names every missing field at once, e.g. "Please fill in: title, venue"

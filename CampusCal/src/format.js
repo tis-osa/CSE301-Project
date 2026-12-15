@@ -28,3 +28,8 @@ export function formatWhen(event) {
 export function todayIso() {
     return new Date().toLocaleDateString("en-CA");
 }
+
+// T7: every place is taken (no limit is never full) (FR-13, FR-14)
+export function isFull(event) {
+    return event.capacity !== null && event.confirmed >= event.capacity;
+}

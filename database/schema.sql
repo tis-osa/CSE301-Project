@@ -23,6 +23,8 @@ CREATE TABLE IF NOT EXISTS events (
     end_time TIME NOT NULL,
     venue_id INT NOT NULL,
     organizer_id INT NOT NULL,
+    status ENUM('PENDING_APPROVAL', 'OPEN', 'REJECTED', 'CANCELLED', 'ARCHIVED') NOT NULL DEFAULT 'PENDING_APPROVAL',
+    capacity INT NULL, -- T7: how many students can STA (save) it, NULL = no limit
     -- T5: DRAFT until the organizer publishes it, PENDING_APPROVAL until the admin decides
     status ENUM('DRAFT', 'PENDING_APPROVAL', 'OPEN', 'REJECTED', 'CANCELLED', 'ARCHIVED') NOT NULL DEFAULT 'DRAFT',
     rejection_comment VARCHAR(500) NULL,
@@ -37,7 +39,9 @@ CREATE TABLE IF NOT EXISTS events (
 CREATE TABLE IF NOT EXISTS saved_events (
     user_id INT NOT NULL,
     event_id INT NOT NULL,
-    saved_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    -- T7: CONFIRMED has a place, WAITLIST waits in saved_at order (to the microsecond)
+    status ENUM('CONFIRMED', 'WAITLIST') NOT NULL DEFAULT 'CONFIRMED',
+    saved_at TIMESTAMP(6) DEFAULT CURRENT_TIMESTAMP(6),
     reminded_at DATETIME NULL,
     PRIMARY KEY (user_id, event_id),
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,

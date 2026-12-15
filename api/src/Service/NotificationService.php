@@ -66,6 +66,13 @@ final class NotificationService {
         );
     }
 
+    // T7, FR-15: the first student on the waitlist got a place (PB-02: also by email)
+    public function placeOpened(array $event, array $student): void {
+        $message =
+            "Good news: a place opened at {$event['title']}, " .
+            self::when($event) .
+            ". You're confirmed and it's in your calendar.";
+        $this->notify([$student], $event, 'You got a place', $message);
     // T5, FR-08: approved, or rejected with the admin's reason
     public function eventReviewed(array $event, ?string $comment): void {
         $organizer = $this->users->findById((int) $event['organizerId']);
