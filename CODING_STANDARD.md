@@ -2,18 +2,21 @@
 
 1. Naming (matches your diagrams)
 
-1.1. Classes use PascalCase: EventService, ClashChecker.
-1.2. Functions and variables use camelCase: checkClash, venueId.
-1.3. Booleans start with is or has: hasClash, isFull.
-1.4. Constants use UPPER_SNAKE_CASE: PENDING_APPROVAL.
-1.5. Database tables and columns use snake_case: saved_event, start_time.
-1.6. Use the same names as your sequence and class diagrams, so the code and the report agree.
+1.1. PHP classes use PascalCase, and each file is named after its class: EventService in EventService.php. The name ends with its layer: AuthController, EventService, EventRepository.
+1.2. React components and pages use PascalCase, one per file: EventDialog.jsx
+1.3. Functions and variables use camelCase: checkClash, venueId, startTime.
+1.4. Functions that answer yes or no start with is or has: isFull(), isNow()
+1.5. Constants use UPPER_SNAKE_CASE: REMINDER_WINDOW, SUGGESTION_COUNT. Event statuses do too: DRAFT, PENDING_APPROVAL, OPEN
+1.6. Database tables are plural and use snake_case, and so do columns: saved_events, start_time. The API turns columns into camelCase for the front end, start_time becomes startTime
+1.7. API paths and CSS classes are lowercase, with dashes between: /my-events, /events/{id}/save, .list-row
+1.8. Integration test files end in _test.php: search_test.php Unit test classes end in Test: RouterTest.php. Test functions say what they check: testWrongRoleGets403.
+1.9. Use the same names as our class and sequence diagrams, so the code and the report agree.
 
 2. Formatting
 
 2.1. Use one auto-formatter and one linter, with the config files committed to the repo. Nobody formats by hand or argues about style.
 2.2. Line length is 100 characters at most.
-2.3. Use consistent indentation (2 or 4 spaces, as the formatter sets it) and never mix tabs and spaces.
+2.3. Use consistent indentation (4 spaces, as the formatter sets it) and never mix tabs and spaces.
 
 3. Structure
 
@@ -36,9 +39,9 @@
 
 6. Git workflow (this supports risks R5 and R9)
 
-6.1. Nobody pushes straight to main. Work on branches named like feature/US-06-create-event.
-6.2. Make small, frequent commits with messages like US-06: add clash check on event create.
-6.3. Every pull request needs a review from one other member before it’s merged. Ibrahim, as repository keeper, does the merge.
+6.1. Nobody pushes straight to main, Branches are named by type: tasks/t3 for a task, tests/t2 for tests, fix/... for bug fixes, ui/... for design work, and docs/... for documents
+6.2. Make small, frequent commits. The message is a short sentence saying what changed, with the user story in brackets when there is one: "Deny events that clash with another event in the same venue (US-07)"
+6.3. Every pull request needs a review from one other member before it is merged. Osamah, as repository keeper, does the merge.
 6.4. Pull from main every day to avoid big merge conflicts.
 
 7. Testing and “done”
