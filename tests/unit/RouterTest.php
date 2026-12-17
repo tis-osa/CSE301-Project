@@ -41,4 +41,24 @@ final class RouterTest extends TestCase {
         $this->assertSame(401, statusOf(fn() => $router->dispatch('GET', '/my-calendar')));
         $this->assertFalse($ran, 'the handler ran for a visitor');
     }
+
+    
+    public static function badRequests(): array {
+        return [
+            'unknown path' => ['GET', '/nothing-here', 'Not found'],
+            'wrong method' => ['DELETE', '/events/preview', 'Method not allowed'],
+            'visitor on a student route' => ['GET', '/events/7', 'Please log in'],
+        ];
+    }
+
+    #[DataProvider('badRequests')]
+    public function testBadRequestIsRefusedWithAClearMessage(
+        string $method,
+        string $path,
+        string $message,
+    ): void {
+        $this->expectException(HttpException::class);
+        $this->expectExceptionMessage($message);
+        self::router()->dispatch($method, $path);
+    }
 }
