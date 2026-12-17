@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 // Ahmed: US-02 AC1, the search filters are checked before any query runs
@@ -21,11 +22,20 @@ final class SearchInputTest extends TestCase {
         $this->assertSame('2026-12-20', callPrivate($this->events, 'dateOrNull', $query, 'from'));
     }
 
-    public function testImpossibleDateGets422(): void {
-        foreach (['2026-02-30', '20-12-2026', 'tomorrow'] as $bad) {
-            $call = fn() => callPrivate($this->events, 'dateOrNull', ['to' => $bad], 'to');
-            $this->assertSame(422, statusOf($call), "for $bad");
-        }
+    public static function impossibleDates(): array {
+        return [
+            '30 February' => ['2026-02-30'],
+            'day first' => ['20-12-2026'],
+            'a word' => ['tomorrow'],
+            'month 13' => ['2026-13-01'],
+        ];
+    }
+
+    #[DataProvider('impossibleDates')]
+    public function testImpossibleDateIsRefused(string $bad): void {
+        $this->expectException(HttpException::class);
+        $this->expectExceptionMessage('Invalid to date (use YYYY-MM-DD)');
+        callPrivate($this->events, 'dateOrNull', ['to' => $bad], 'to');
     }
 
     public function testCategoryMustBeOneOfTheList(): void {
