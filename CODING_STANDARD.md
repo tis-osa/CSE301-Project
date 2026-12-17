@@ -1,5 +1,10 @@
 # Our Coding Standard
 
+0. Standards we follow
+0.1. PHP follows PSR-12 (the PHP-FIG Extended Coding Style), with one deliberate difference: opening braces stay on the same line, as set by braceStyle "1tbs" in .prettierrc.json.
+0.2. JavaScript and JSX follow Prettier's defaults with oxlint's recommended rules.
+0.3. Prettier, with its PHP plugin, formats both languages: 4 spaces and at most 100 characters per line. Every pull request runs npm run format:check and npm run lint.
+
 1. Naming (matches your diagrams)
 
 1.1. PHP classes use PascalCase, and each file is named after its class: EventService in EventService.php. The name ends with its layer: AuthController, EventService, EventRepository.
